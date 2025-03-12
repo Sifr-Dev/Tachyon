@@ -1,7 +1,10 @@
+# Tachyon
 
+A precision systems readout for the terminal.
 
-## Prototype status
+```sh
+cargo build --release
+./target/release/tachyon
+```
 
-The prototype builds and prints its banner; the full implementation follows.
-
-Prototype work toward the system fetch.
+Early build. More instruments coming.

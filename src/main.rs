@@ -766,3 +766,770 @@ fn fmt_uptime(seconds: u64) -> String {
     if days > 0 {
         format!("{}d {:02}h {:02}m", days, hours, minutes)
     } else if hours > 0 {
+        format!("{}h {:02}m", hours, minutes)
+    } else {
+        format!("{}m", minutes)
+    }
+}
+
+fn fmt_size(bytes: u64) -> String {
+    const GIB: f64 = 1024.0 * 1024.0 * 1024.0;
+    const TIB: f64 = GIB * 1024.0;
+    let value = bytes as f64;
+    if value >= TIB {
+        format!("{:.1} TiB", value / TIB)
+    } else {
+        format!("{:.0} GiB", value / GIB)
+    }
+}
+
+fn read_text(path: &str) -> Option<String> {
+    fs::read_to_string(path).ok()
+}
+
+fn read_trim(path: &str) -> Option<String> {
+    read_text(path).map(|text| text.trim().to_string()).filter(|text| !text.is_empty())
+}
+
+fn term_size() -> (usize, usize, usize, usize) {
+    let mut size: libc::winsize = unsafe { std::mem::zeroed() };
+    let result = unsafe { libc::ioctl(libc::STDOUT_FILENO, libc::TIOCGWINSZ, &mut size) };
+    if result == 0 && size.ws_col > 0 {
+        (
+            size.ws_col as usize,
+            size.ws_row as usize,
+            size.ws_xpixel as usize,
+            size.ws_ypixel as usize,
+        )
+    } else {
+        (100, 30, 0, 0)
+    }
+}
+
+fn disk_usage(path: &str) -> Option<(u64, u64)> {
+    let mut stats: libc::statvfs = unsafe { std::mem::zeroed() };
+    let c_path = CString::new(path).ok()?;
+    let result = unsafe { libc::statvfs(c_path.as_ptr(), &mut stats) };
+    if result != 0 || stats.f_frsize == 0 || stats.f_blocks == 0 {
+        return None;
+    }
+    let total = stats.f_blocks.saturating_mul(stats.f_frsize);
+    let available = stats.f_bavail.saturating_mul(stats.f_frsize);
+    let used = total.saturating_sub(available);
+    Some((used, total))
+}
+
+fn gpu_name() -> Option<String> {
+    let entries = fs::read_dir("/proc/driver/nvidia/gpus").ok()?;
+    for entry in entries.flatten() {
+        let info = entry.path().join("information");
+        if let Ok(text) = fs::read_to_string(info) {
+            for line in text.lines() {
+                if let Some(value) = line.strip_prefix("Model:") {
+                    let value = value.trim();
+                    if !value.is_empty() {
+                        return Some(value.to_string());
+                    }
+                }
+            }
+        }
+    }
+    None
+}
+
+fn battery_info() -> Option<(u8, String, bool, Option<u8>)> {
+    let entries = fs::read_dir("/sys/class/power_supply").ok()?;
+    for entry in entries.flatten() {
+        let name = entry.file_name();
+        let name = name.to_string_lossy();
+        if !name.starts_with("BAT") {
+            continue;
+        }
+        let capacity = fs::read_to_string(entry.path().join("capacity"))
+            .ok()
+            .and_then(|value| value.trim().parse::<u8>().ok())?;
+        let status = fs::read_to_string(entry.path().join("status"))
+            .ok()
+            .map(|value| value.trim().to_string())
+            .filter(|value| !value.is_empty())
+            .unwrap_or_else(|| "Unknown".to_string());
+        let charging = status == "AC" || status == "Full";
+        let health = ["energy_full", "charge_full"]
+            .iter()
+            .find_map(|full| {
+                let design = if *full == "energy_full" {
+                    "energy_full_design"
+                } else {
+                    "charge_full_design"
+                };
+                let full_value = fs::read_to_string(entry.path().join(full))
+                    .ok()
+                    .and_then(|value| value.trim().parse::<u64>().ok())?;
+                let design_value = fs::read_to_string(entry.path().join(design))
+                    .ok()
+                    .and_then(|value| value.trim().parse::<u64>().ok())?;
+                if design_value > 0 {
+                    Some(((full_value * 100) / design_value) as u8)
+                } else {
+                    None
+                }
+            });
+        return Some((capacity, status, charging, health));
+    }
+    None
+}
+
+fn collect_data() -> FetchData {
+    let hostname = read_trim("/proc/sys/kernel/hostname").unwrap_or_else(|| "localhost".to_string());
+    let user = env::var("USER")
+        .or_else(|_| env::var("LOGNAME"))
+        .unwrap_or_else(|_| "user".to_string());
+
+    let os = read_text("/etc/os-release").map(|text| parse_os_release(&text)).unwrap_or_else(|| "Linux".to_string());
+    let kernel = read_trim("/proc/sys/kernel/osrelease").unwrap_or_else(|| "unknown".to_string());
+    let uptime = read_text("/proc/uptime")
+        .and_then(|text| text.split_whitespace().next().and_then(|v| v.parse::<f64>().ok()))
+        .map(|seconds| fmt_uptime(seconds as u64))
+        .unwrap_or_else(|| "unknown".to_string());
+
+    let host = read_trim("/sys/class/dmi/id/product_name").unwrap_or_else(|| hostname.clone());
+
+    let shell = env::var("SHELL")
+        .ok()
+        .and_then(|value| Path::new(&value).file_name().map(|name| name.to_string_lossy().to_string()))
+        .unwrap_or_else(|| "sh".to_string());
+
+    let terminal = if env::var_os("KITTY_WINDOW_ID").is_some() {
+        "kitty".to_string()
+    } else {
+        env::var("TERM_PROGRAM")
+            .ok()
+            .filter(|value| !value.is_empty())
+            .or_else(|| env::var("TERM").ok().filter(|value| !value.is_empty()))
+            .unwrap_or_else(|| "tty".to_string())
+    };
+
+    let compositor = env::var("XDG_CURRENT_DESKTOP")
+        .ok()
+        .filter(|value| !value.is_empty())
+        .or_else(|| {
+            if env::var_os("WAYLAND_DISPLAY").is_some() {
+                Some("Wayland".to_string())
+            } else {
+                None
+            }
+        })
+        .unwrap_or_else(|| "tty".to_string());
+
+    let session = env::var("XDG_SESSION_TYPE")
+        .ok()
+        .filter(|value| !value.is_empty())
+        .unwrap_or_else(|| "tty".to_string());
+
+    let load = read_text("/proc/loadavg").and_then(|text| {
+        let values: Vec<&str> = text.split_whitespace().take(3).collect();
+        if values.len() == 3 {
+            Some(values.join(" "))
+        } else {
+            None
+        }
+    });
+
+    let (cpu, cores) = read_text("/proc/cpuinfo")
+        .map(|text| parse_cpuinfo(&text))
+        .unwrap_or_else(|| ("unknown".to_string(), 0));
+    let cpu = if cores > 0 {
+        format!("{} ({})", cpu, cores)
+    } else {
+        cpu
+    };
+
+    let gpu = gpu_name();
+
+    let meminfo = read_text("/proc/meminfo");
+    let (memory, memory_pct) = match meminfo.as_deref().and_then(parse_meminfo) {
+        Some((total, available)) => {
+            let used = total.saturating_sub(available);
+            let total_gib = total as f64 / 1024.0 / 1024.0;
+            let used_gib = used as f64 / 1024.0 / 1024.0;
+            let percent = if total > 0 { (used * 100 / total) as u8 } else { 0 };
+            (format!("{:.1} / {:.1} GiB ({}%)", used_gib, total_gib, percent), percent)
+        }
+        None => ("unknown".to_string(), 0),
+    };
+
+    let (swap, swap_pct) = match meminfo.as_deref() {
+        Some(text) => match (meminfo_value(text, "SwapTotal:"), meminfo_value(text, "SwapFree:")) {
+            (Some(total), Some(free)) if total > 0 => {
+                let used = total.saturating_sub(free);
+                let percent = (used * 100 / total) as u8;
+                (
+                    Some(format!(
+                        "{:.1} / {:.1} GiB ({}%)",
+                        used as f64 / 1024.0 / 1024.0,
+                        total as f64 / 1024.0 / 1024.0,
+                        percent
+                    )),
+                    percent,
+                )
+            }
+            _ => (None, 0),
+        },
+        None => (None, 0),
+    };
+
+    let mount = |path: &str| -> Option<(String, u8)> {
+        if !Path::new(path).is_dir() {
+            return None;
+        }
+        let (used, total) = disk_usage(path)?;
+        if total == 0 {
+            return None;
+        }
+        let percent = (used * 100 / total) as u8;
+        Some((format!("{} / {} ({}%)", fmt_size(used), fmt_size(total), percent), percent))
+    };
+
+    let (disk, disk_pct) = match mount("/") {
+        Some((text, percent)) => (Some(text), percent),
+        None => (None, 0),
+    };
+    let (media, media_pct) = match mount("/media") {
+        Some((text, percent)) => (Some(text), percent),
+        None => (None, 0),
+    };
+    let (code, code_pct) = match mount("/code") {
+        Some((text, percent)) => (Some(text), percent),
+        None => (None, 0),
+    };
+
+    let ip = read_text("/proc/net/fib_trie").and_then(|text| parse_fib_trie(&text));
+    let link = link_info();
+    let processes = process_count();
+
+    let (battery, battery_pct, charging, battery_health) = match battery_info() {
+        Some((capacity, status, charging, health)) => {
+            (Some(format!("{}% [{}]", capacity, status)), capacity, charging, health)
+        }
+        None => (None, 0, false, None),
+    };
+
+    let cpu_temp = hwmon_temp(&["k10temp", "zenpower", "coretemp"]);
+    let nvml = nvml_stats();
+    let gpu_util = nvml.as_ref().map(|(utilization, _, _)| *utilization);
+    let gpu_vram = nvml
+        .as_ref()
+        .map(|(_, memory, _)| memory.clone())
+        .filter(|memory| !memory.is_empty());
+    let gpu_temp = nvml
+        .as_ref()
+        .map(|(_, _, temperature)| *temperature)
+        .filter(|temperature| *temperature > 0)
+        .or_else(|| hwmon_temp(&["nvidia"]));
+
+    FetchData {
+        user,
+        hostname,
+        host,
+        os,
+        kernel,
+        uptime,
+        shell,
+        terminal,
+        compositor,
+        session,
+        cores,
+        load,
+        cpu,
+        gpu,
+        gpu_util,
+        gpu_vram,
+        memory,
+        memory_pct,
+        swap,
+        swap_pct,
+        disk,
+        disk_pct,
+        media,
+        media_pct,
+        code,
+        code_pct,
+        ip,
+        link,
+        processes,
+        battery,
+        battery_pct,
+        charging,
+        battery_health,
+        cpu_temp,
+        gpu_temp,
+    }
+}
+
+fn demo_data() -> FetchData {
+    FetchData {
+        user: "pilot".to_string(),
+        hostname: "tuf15".to_string(),
+        host: "ASUS TUF Gaming A15".to_string(),
+        os: "NixOS 26.11 (x86_64)".to_string(),
+        kernel: "6.16.0".to_string(),
+        uptime: "2h 41m".to_string(),
+        shell: "fish 4.0.1".to_string(),
+        terminal: "kitty".to_string(),
+        compositor: "Umbriel".to_string(),
+        session: "wayland".to_string(),
+        cores: 16,
+        load: Some("0.42 0.51 0.47".to_string()),
+        cpu: "AMD Ryzen 7 (16)".to_string(),
+        gpu: Some("NVIDIA GeForce RTX 4060 Laptop GPU".to_string()),
+        gpu_util: Some(37),
+        gpu_vram: Some("3.2 / 8.0 GiB (40%)".to_string()),
+        memory: "4.6 / 15.0 GiB (31%)".to_string(),
+        memory_pct: 31,
+        swap: Some("0.0 / 8.0 GiB (0%)".to_string()),
+        swap_pct: 0,
+        disk: Some("214 GiB / 1.0 TiB (21%)".to_string()),
+        disk_pct: 21,
+        media: Some("612 GiB / 1.4 TiB (43%)".to_string()),
+        media_pct: 43,
+        code: Some("18 GiB / 256 GiB (7%)".to_string()),
+        code_pct: 7,
+        ip: Some("10.0.0.42".to_string()),
+        link: Some("wlan0 · 866 Mb/s".to_string()),
+        processes: Some("412".to_string()),
+        battery: Some("87% [Charging]".to_string()),
+        battery_pct: 87,
+        charging: true,
+        battery_health: Some(96),
+        cpu_temp: Some(58),
+        gpu_temp: Some(52),
+    }
+}
+
+fn png_size(path: &Path) -> Option<(u32, u32)> {
+    let mut file = fs::File::open(path).ok()?;
+    let mut header = [0u8; 24];
+    file.read_exact(&mut header).ok()?;
+    if &header[0..8] != b"\x89PNG\r\n\x1a\n" {
+        return None;
+    }
+    let width = u32::from_be_bytes([header[16], header[17], header[18], header[19]]);
+    let height = u32::from_be_bytes([header[20], header[21], header[22], header[23]]);
+    if width == 0 || height == 0 {
+        return None;
+    }
+    Some((width, height))
+}
+
+fn in_kitty() -> bool {
+    if env::var_os("TMUX").is_some() {
+        return false;
+    }
+    env::var_os("KITTY_WINDOW_ID").is_some()
+        || env::var("TERM").map(|value| value.contains("kitty")).unwrap_or(false)
+        || env::var("TERM_PROGRAM").map(|value| value == "kitty").unwrap_or(false)
+}
+
+fn select_logo(opts: &Opts, config: &Config, rng: &mut u64) -> Option<PathBuf> {
+    let explicit = opts
+        .logo
+        .clone()
+        .or_else(|| config.image.clone())
+        .or_else(|| env::var_os("TACHYON_FETCH_LOGO").map(PathBuf::from));
+    if let Some(path) = explicit {
+        if png_size(&path).is_some() {
+            return Some(path);
+        }
+    }
+    let album = opts.album.clone().or_else(|| config.album.clone());
+    if let Some(album) = album {
+        if let Some(path) = album_pick(&album, rng) {
+            return Some(path);
+        }
+    }
+    let path = xdg("XDG_DATA_HOME", ".local/share").join("tachyon/logo.png");
+    png_size(&path).map(|_| path)
+}
+
+fn section(glyph: char, title: &str, rows: &[Row], width: usize, pal: &Palette) -> Vec<Line> {
+    if rows.is_empty() {
+        return Vec::new();
+    }
+    let keyw = rows.iter().map(|row| width_of(row.key)).max().unwrap_or(5);
+    let prefix = format!("{} {} ", glyph, title);
+    let prefix_width = width_of(&prefix);
+    let mut head = Line::new();
+    head.push(&prefix, Some(pal.accent2), true);
+    if width > prefix_width {
+        head.push(&"─".repeat(width - prefix_width), Some(pal.dim), false);
+    }
+    let mut lines = vec![head];
+    for row in rows {
+        let mut line = Line::new();
+        let key_padded = format!("{:<keyw$}", row.key, keyw = keyw);
+        line.push(&key_padded, Some(pal.dim), false);
+        line.push("  ", None, false);
+        let available = width.saturating_sub(keyw + 2);
+        line.push(&truncate(&row.value, available), row.tone.or(Some(pal.fg)), false);
+        lines.push(line);
+    }
+    lines
+}
+
+fn hcat(left: &[Line], right: &[Line], left_width: usize, gap: usize) -> Vec<Line> {
+    let count = left.len().max(right.len());
+    let mut out = Vec::with_capacity(count);
+    for i in 0..count {
+        let mut text = String::new();
+        let mut width = 0;
+        if let Some(line) = left.get(i) {
+            text.push_str(&line.text);
+            width = line.width;
+        }
+        if left_width > width {
+            text.push_str(&" ".repeat(left_width - width));
+        }
+        width = left_width + gap;
+        text.push_str(&" ".repeat(gap));
+        if let Some(line) = right.get(i) {
+            text.push_str(&line.text);
+            width += line.width;
+        }
+        out.push(Line { text, width });
+    }
+    out
+}
+
+fn build_sections(data: &FetchData, pal: &Palette, enabled: Option<&[String]>) -> Sections { unimplemented!("build_sections") }
+
+fn render(
+    theme: &Theme,
+    data: &FetchData,
+    quote: &str,
+    width: usize,
+    glyph: char,
+    title_variant: bool,
+    demo: bool,
+    enabled: Option<&[String]>,
+) -> Vec<Line> { unimplemented!("render") }
+
+fn parse_args() -> Opts { unimplemented!("parse_args") }
+
+fn help() { unimplemented!("help") }
+
+fn list_themes(opts: &Opts) { unimplemented!("list_themes") }
+
+const MODULES: &[(&str, &str)] = &[
+    ("os", "OS"),
+    ("host", "Host"),
+    ("kernel", "Kernel"),
+    ("uptime", "Uptime"),
+    ("session", "Session"),
+    ("shell", "Shell"),
+    ("terminal", "Terminal"),
+    ("compositor", "Compositor"),
+    ("load", "Load"),
+    ("cpu", "CPU"),
+    ("gpu", "GPU"),
+    ("gpu_util", "GPU util"),
+    ("gpu_vram", "VRAM"),
+    ("memory", "Memory"),
+    ("swap", "Swap"),
+    ("disk_root", "Disk (/)"),
+    ("disk_media", "Media"),
+    ("disk_code", "Code"),
+    ("ip", "IP"),
+    ("link", "Link"),
+    ("processes", "Processes"),
+    ("battery", "Battery"),
+    ("battery_health", "Battery health"),
+    ("cpu_temp", "CPU temp"),
+    ("gpu_temp", "GPU temp"),
+];
+
+const GLYPHS: &[&str] = &["random", "▸", "▚", "◆", "▰"];
+const LAYOUTS: &[&str] = &["theme", "hud", "stack"];
+const MOTIONS: &[&str] = &["theme", "reveal", "off"];
+
+enum Key {
+    Up,
+    Down,
+    Enter,
+    Escape,
+    Backspace,
+    Char(char),
+    Other,
+}
+
+struct RawTty {
+    fd: i32,
+    original: libc::termios,
+}
+
+impl RawTty {
+    fn enable(file: &fs::File) -> Option<Self> { unimplemented!("enable") }
+}
+
+impl Drop for RawTty {
+    fn drop(&mut self) {
+        unsafe {
+            libc::tcsetattr(self.fd, libc::TCSANOW, &self.original);
+        }
+    }
+}
+
+struct ScreenGuard;
+
+impl Drop for ScreenGuard {
+    fn drop(&mut self) {
+        let mut out = io::stdout();
+        let _ = write!(out, "\x1b[?25h\x1b[?1049l");
+        let _ = out.flush();
+    }
+}
+
+fn read_key(tty: &mut fs::File) -> Option<Key> { unimplemented!("read_key") }
+
+fn prompt_line(tty: &mut fs::File, label: &str) -> Option<String> { unimplemented!("prompt_line") }
+
+fn list_albums() -> Vec<String> { unimplemented!("list_albums") }
+
+fn add_photo(album: &str, source: &Path) -> Result<PathBuf, String> { unimplemented!("add_photo") }
+
+fn convert_photo(source: &Path, destination: &Path) -> Result<(), String> { unimplemented!("convert_photo") }
+
+struct TuiState {
+    enabled: Vec<bool>,
+    cursor: usize,
+    glyph: usize,
+    layout: usize,
+    motion: usize,
+    album: usize,
+    albums: Vec<String>,
+    status: String,
+}
+
+impl TuiState {
+    fn new(config: &Config, _theme: &Theme) -> Self { unimplemented!("new") }
+}
+
+fn save_tui(path: &Path, state: &TuiState) -> io::Result<()> { unimplemented!("save_tui") }
+
+fn draw_tui(state: &TuiState, theme: &Theme, path: &Path, width: usize, height: usize) { unimplemented!("draw_tui") }
+
+fn run_tui(opts: &Opts) { unimplemented!("run_tui") }
+
+fn main() {
+    let mut opts = parse_args();
+    if opts.help {
+        help();
+        return;
+    }
+    if opts.version {
+        println!("tachyon {}", VERSION);
+        return;
+    }
+    if opts.list_themes {
+        list_themes(&opts);
+        return;
+    }
+    if let (Some(source), Some(destination)) = (&opts.convert_source, &opts.convert_destination) {
+        match convert_photo(source, destination) {
+            Ok(()) => return,
+            Err(error) => {
+                eprintln!("tachyon: convert failed: {}", error);
+                process::exit(1);
+            }
+        }
+    }
+    if opts.tui {
+        run_tui(&opts);
+        return;
+    }
+
+    let config = load_config(&config_path(&opts));
+    let theme = load_theme(&opts);
+    if let Some(layout) = &opts.layout {
+        if layout != "hud" && layout != "stack" {
+            eprintln!("tachyon: unknown layout: {}", layout);
+            process::exit(2);
+        }
+    }
+    let layout = opts
+        .layout
+        .clone()
+        .or_else(|| config.layout.clone())
+        .unwrap_or_else(|| theme.layout.clone());
+    let motion = config.motion.clone().unwrap_or_else(|| theme.motion.clone());
+    let theme = Theme { layout, motion, ..theme };
+
+    let mut rng = opts.seed.unwrap_or_else(|| {
+        let nanos = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_nanos() as u64).unwrap_or(0);
+        nanos ^ (process::id() as u64)
+    });
+
+    let quotes = load_quotes(&quotes_path(&opts));
+    let quote = if quotes.is_empty() {
+        String::new()
+    } else {
+        quotes[(next_rand(&mut rng) % quotes.len() as u64) as usize].clone()
+    };
+    let glyphs = ['▸', '▚', '◆', '▰'];
+    let glyph_choice = opts.glyph.clone().or_else(|| config.glyph.clone());
+    let glyph = match glyph_choice.as_deref() {
+        None | Some("random") | Some("mixed") => {
+            glyphs[(next_rand(&mut rng) % glyphs.len() as u64) as usize]
+        }
+        Some(value) => value.chars().next().unwrap_or('▸'),
+    };
+    let title_variant = next_rand(&mut rng) % 2 == 0;
+
+    let data = if opts.demo { demo_data() } else { collect_data() };
+
+    let (cols, _, xpixel, ypixel) = term_size();
+    let tty = io::stdout().is_terminal();
+
+    let logo = if tty && !opts.plain && !opts.no_logo && theme.layout != "stack" && in_kitty() {
+        select_logo(&opts, &config, &mut rng).and_then(|path| {
+            let (img_w, img_h) = png_size(&path)?;
+            let cols_for_logo = ((cols as f64) * 0.36).round() as usize;
+            let cols_for_logo = cols_for_logo.clamp(24, 44);
+            let indent = cols_for_logo + 3;
+            if cols <= indent + 52 {
+                return None;
+            }
+            let cell_ratio = if xpixel > 0 && ypixel > 0 {
+                (xpixel as f64 / cols as f64) / (ypixel as f64 / term_size().1 as f64)
+            } else {
+                0.5
+            };
+            let rows = ((cols_for_logo as f64) * cell_ratio * (img_h as f64 / img_w as f64)).ceil() as usize;
+            Some((path, cols_for_logo, rows.max(2)))
+        })
+    } else {
+        None
+    };
+
+    let indent = logo.as_ref().map(|(_, cols_for_logo, _)| cols_for_logo + 3).unwrap_or(0);
+    let width = cols.saturating_sub(indent + 1).max(30);
+    let lines = render(
+        &theme,
+        &data,
+        &quote,
+        width,
+        glyph,
+        title_variant,
+        opts.demo,
+        config.enabled.as_deref(),
+    );
+
+    let use_color = !opts.plain
+        && env::var_os("NO_COLOR").is_none()
+        && (tty || env::var_os("CLICOLOR_FORCE").is_some());
+    let animate = !opts.no_motion && theme.motion != "off" && tty;
+
+    let stdout = io::stdout();
+    let mut out = stdout.lock();
+
+    if let Some((path, columns, _)) = &logo {
+        let encoded = b64(path.to_string_lossy().as_bytes());
+        let _ = write!(
+            out,
+            "\x1b[s\x1b_Ga=T,f=100,t=f,c={},C=1;{}\x1b\\\x1b[u",
+            columns, encoded
+        );
+        if indent > 0 {
+            let _ = write!(out, "\x1b[{}C", indent);
+        }
+    }
+
+    for (index, line) in lines.iter().enumerate() {
+        if index > 0 {
+            let _ = write!(out, "\r\n");
+            if indent > 0 {
+                let _ = write!(out, "\x1b[{}C", indent);
+            }
+        }
+        if use_color {
+            let _ = write!(out, "{}", line.text);
+        } else {
+            let _ = write!(out, "{}", strip_ansi(&line.text));
+        }
+        if animate {
+            let _ = out.flush();
+            thread::sleep(Duration::from_millis(7));
+        }
+    }
+    let _ = write!(out, "\r\n");
+
+    if let Some((_, _, rows)) = &logo {
+        if *rows > lines.len() {
+            for _ in lines.len()..*rows {
+                let _ = write!(out, "\r\n");
+            }
+        }
+    }
+    let _ = out.flush();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn os_release_pretty_name() {
+        let text = "NAME=\"NixOS\"\nPRETTY_NAME=\"NixOS 26.11 (x86_64)\"\n";
+        assert_eq!(parse_os_release(text), "NixOS 26.11 (x86_64)");
+    }
+
+    #[test]
+    fn cpu_model_and_cores() {
+        let text = "processor\t: 0\nmodel name\t: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics\nprocessor\t: 1\nmodel name\t: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics\n";
+        let (model, cores) = parse_cpuinfo(text);
+        assert_eq!(cores, 2);
+        assert!(model.contains("Ryzen 7 7840HS"));
+        assert!(!model.contains("(R)"));
+    }
+
+    #[test]
+    fn meminfo_parses() {
+        let text = "MemTotal:       16000000 kB\nMemFree:         1000000 kB\nMemAvailable:    6000000 kB\n";
+        assert_eq!(parse_meminfo(text), Some((16_000_000, 6_000_000)));
+    }
+
+    #[test]
+    fn fib_trie_skips_loopback() {
+        let text = "     |-- 127.0.0.1\n        /32 host LOCAL\n     |-- 10.0.0.42\n        /32 host LOCAL\n";
+        assert_eq!(parse_fib_trie(text).as_deref(), Some("10.0.0.42"));
+    }
+
+    #[test]
+    fn uptime_formats() {
+        assert_eq!(fmt_uptime(0), "0m");
+        assert_eq!(fmt_uptime(3_600), "1h 00m");
+        assert_eq!(fmt_uptime(90_061), "1d 01h 01m");
+    }
+
+    #[test]
+    fn palette_row_parses() {
+        let line = "Solitude\tdark\t#101315\t#cacccc\t#4b4e55\t#798186\t#707070\t#9fa5a9\t#de6145\t#de6145\thud\treveal";
+        let parsed = parse_palette_row(line).expect("row");
+        assert_eq!(parsed.0, "Solitude");
+        assert_eq!(parsed.1, "dark");
+        assert_eq!(parsed.2.accent, (0x79, 0x81, 0x86));
+        assert_eq!(parsed.3, "hud");
+        assert_eq!(parsed.4, "reveal");
+    }
+
+    #[test]
+    fn base64_matches() {
+        assert_eq!(b64(b"hi"), "aGk=");
+        assert_eq!(b64(b"abc"), "YWJj");
+    }
+
+    #[test]
+    fn truncate_keeps_width() {
+        assert_eq!(truncate("abcdef", 4), "abc…");
+        assert_eq!(truncate("abc", 4), "abc");
+    }
+}

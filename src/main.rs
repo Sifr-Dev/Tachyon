@@ -914,3 +914,918 @@ fn collect_data() -> FetchData {
         .filter(|value| !value.is_empty())
         .or_else(|| {
             if env::var_os("WAYLAND_DISPLAY").is_some() {
+                Some("Wayland".to_string())
+            } else {
+                None
+            }
+        })
+        .unwrap_or_else(|| "tty".to_string());
+
+    let session = env::var("XDG_SESSION_TYPE")
+        .ok()
+        .filter(|value| !value.is_empty())
+        .unwrap_or_else(|| "tty".to_string());
+
+    let load = read_text("/proc/loadavg").and_then(|text| {
+        let values: Vec<&str> = text.split_whitespace().take(3).collect();
+        if values.len() == 3 {
+            Some(values.join(" "))
+        } else {
+            None
+        }
+    });
+
+    let (cpu, cores) = read_text("/proc/cpuinfo")
+        .map(|text| parse_cpuinfo(&text))
+        .unwrap_or_else(|| ("unknown".to_string(), 0));
+    let cpu = if cores > 0 {
+        format!("{} ({})", cpu, cores)
+    } else {
+        cpu
+    };
+
+    let gpu = gpu_name();
+
+    let meminfo = read_text("/proc/meminfo");
+    let (memory, memory_pct) = match meminfo.as_deref().and_then(parse_meminfo) {
+        Some((total, available)) => {
+            let used = total.saturating_sub(available);
+            let total_gib = total as f64 / 1024.0 / 1024.0;
+            let used_gib = used as f64 / 1024.0 / 1024.0;
+            let percent = if total > 0 { (used * 100 / total) as u8 } else { 0 };
+            (format!("{:.1} / {:.1} GiB ({}%)", used_gib, total_gib, percent), percent)
+        }
+        None => ("unknown".to_string(), 0),
+    };
+
+    let (swap, swap_pct) = match meminfo.as_deref() {
+        Some(text) => match (meminfo_value(text, "SwapTotal:"), meminfo_value(text, "SwapFree:")) {
+            (Some(total), Some(free)) if total > 0 => {
+                let used = total.saturating_sub(free);
+                let percent = (used * 100 / total) as u8;
+                (
+                    Some(format!(
+                        "{:.1} / {:.1} GiB ({}%)",
+                        used as f64 / 1024.0 / 1024.0,
+                        total as f64 / 1024.0 / 1024.0,
+                        percent
+                    )),
+                    percent,
+                )
+            }
+            _ => (None, 0),
+        },
+        None => (None, 0),
+    };
+
+    let mount = |path: &str| -> Option<(String, u8)> {
+        if !Path::new(path).is_dir() {
+            return None;
+        }
+        let (used, total) = disk_usage(path)?;
+        if total == 0 {
+            return None;
+        }
+        let percent = (used * 100 / total) as u8;
+        Some((format!("{} / {} ({}%)", fmt_size(used), fmt_size(total), percent), percent))
+    };
+
+    let (disk, disk_pct) = match mount("/") {
+        Some((text, percent)) => (Some(text), percent),
+        None => (None, 0),
+    };
+    let (media, media_pct) = match mount("/media") {
+        Some((text, percent)) => (Some(text), percent),
+        None => (None, 0),
+    };
+    let (code, code_pct) = match mount("/code") {
+        Some((text, percent)) => (Some(text), percent),
+        None => (None, 0),
+    };
+
+    let ip = read_text("/proc/net/fib_trie").and_then(|text| parse_fib_trie(&text));
+    let link = link_info();
+    let processes = process_count();
+
+    let (battery, battery_pct, charging, battery_health) = match battery_info() {
+        Some((capacity, status, charging, health)) => {
+            (Some(format!("{}% [{}]", capacity, status)), capacity, charging, health)
+        }
+        None => (None, 0, false, None),
+    };
+
+    let cpu_temp = hwmon_temp(&["k10temp", "zenpower", "coretemp"]);
+    let nvml = nvml_stats();
+    let gpu_util = nvml.as_ref().map(|(utilization, _, _)| *utilization);
+    let gpu_vram = nvml
+        .as_ref()
+        .map(|(_, memory, _)| memory.clone())
+        .filter(|memory| !memory.is_empty());
+    let gpu_temp = nvml
+        .as_ref()
+        .map(|(_, _, temperature)| *temperature)
+        .filter(|temperature| *temperature > 0)
+        .or_else(|| hwmon_temp(&["nvidia"]));
+
+    FetchData {
+        user,
+        hostname,
+        host,
+        os,
+        kernel,
+        uptime,
+        shell,
+        terminal,
+        compositor,
+        session,
+        cores,
+        load,
+        cpu,
+        gpu,
+        gpu_util,
+        gpu_vram,
+        memory,
+        memory_pct,
+        swap,
+        swap_pct,
+        disk,
+        disk_pct,
+        media,
+        media_pct,
+        code,
+        code_pct,
+        ip,
+        link,
+        processes,
+        battery,
+        battery_pct,
+        charging,
+        battery_health,
+        cpu_temp,
+        gpu_temp,
+    }
+}
+
+fn demo_data() -> FetchData {
+    FetchData {
+        user: "pilot".to_string(),
+        hostname: "tuf15".to_string(),
+        host: "ASUS TUF Gaming A15".to_string(),
+        os: "NixOS 26.11 (x86_64)".to_string(),
+        kernel: "6.16.0".to_string(),
+        uptime: "2h 41m".to_string(),
+        shell: "fish 4.0.1".to_string(),
+        terminal: "kitty".to_string(),
+        compositor: "Umbriel".to_string(),
+        session: "wayland".to_string(),
+        cores: 16,
+        load: Some("0.42 0.51 0.47".to_string()),
+        cpu: "AMD Ryzen 7 (16)".to_string(),
+        gpu: Some("NVIDIA GeForce RTX 4060 Laptop GPU".to_string()),
+        gpu_util: Some(37),
+        gpu_vram: Some("3.2 / 8.0 GiB (40%)".to_string()),
+        memory: "4.6 / 15.0 GiB (31%)".to_string(),
+        memory_pct: 31,
+        swap: Some("0.0 / 8.0 GiB (0%)".to_string()),
+        swap_pct: 0,
+        disk: Some("214 GiB / 1.0 TiB (21%)".to_string()),
+        disk_pct: 21,
+        media: Some("612 GiB / 1.4 TiB (43%)".to_string()),
+        media_pct: 43,
+        code: Some("18 GiB / 256 GiB (7%)".to_string()),
+        code_pct: 7,
+        ip: Some("10.0.0.42".to_string()),
+        link: Some("wlan0 · 866 Mb/s".to_string()),
+        processes: Some("412".to_string()),
+        battery: Some("87% [Charging]".to_string()),
+        battery_pct: 87,
+        charging: true,
+        battery_health: Some(96),
+        cpu_temp: Some(58),
+        gpu_temp: Some(52),
+    }
+}
+
+fn png_size(path: &Path) -> Option<(u32, u32)> {
+    let mut file = fs::File::open(path).ok()?;
+    let mut header = [0u8; 24];
+    file.read_exact(&mut header).ok()?;
+    if &header[0..8] != b"\x89PNG\r\n\x1a\n" {
+        return None;
+    }
+    let width = u32::from_be_bytes([header[16], header[17], header[18], header[19]]);
+    let height = u32::from_be_bytes([header[20], header[21], header[22], header[23]]);
+    if width == 0 || height == 0 {
+        return None;
+    }
+    Some((width, height))
+}
+
+fn in_kitty() -> bool {
+    if env::var_os("TMUX").is_some() {
+        return false;
+    }
+    env::var_os("KITTY_WINDOW_ID").is_some()
+        || env::var("TERM").map(|value| value.contains("kitty")).unwrap_or(false)
+        || env::var("TERM_PROGRAM").map(|value| value == "kitty").unwrap_or(false)
+}
+
+fn select_logo(opts: &Opts, config: &Config, rng: &mut u64) -> Option<PathBuf> {
+    let explicit = opts
+        .logo
+        .clone()
+        .or_else(|| config.image.clone())
+        .or_else(|| env::var_os("TACHYON_FETCH_LOGO").map(PathBuf::from));
+    if let Some(path) = explicit {
+        if png_size(&path).is_some() {
+            return Some(path);
+        }
+    }
+    let album = opts.album.clone().or_else(|| config.album.clone());
+    if let Some(album) = album {
+        if let Some(path) = album_pick(&album, rng) {
+            return Some(path);
+        }
+    }
+    let path = xdg("XDG_DATA_HOME", ".local/share").join("tachyon/logo.png");
+    png_size(&path).map(|_| path)
+}
+
+fn section(glyph: char, title: &str, rows: &[Row], width: usize, pal: &Palette) -> Vec<Line> {
+    if rows.is_empty() {
+        return Vec::new();
+    }
+    let keyw = rows.iter().map(|row| width_of(row.key)).max().unwrap_or(5);
+    let prefix = format!("{} {} ", glyph, title);
+    let prefix_width = width_of(&prefix);
+    let mut head = Line::new();
+    head.push(&prefix, Some(pal.accent2), true);
+    if width > prefix_width {
+        head.push(&"─".repeat(width - prefix_width), Some(pal.dim), false);
+    }
+    let mut lines = vec![head];
+    for row in rows {
+        let mut line = Line::new();
+        let key_padded = format!("{:<keyw$}", row.key, keyw = keyw);
+        line.push(&key_padded, Some(pal.dim), false);
+        line.push("  ", None, false);
+        let available = width.saturating_sub(keyw + 2);
+        line.push(&truncate(&row.value, available), row.tone.or(Some(pal.fg)), false);
+        lines.push(line);
+    }
+    lines
+}
+
+fn hcat(left: &[Line], right: &[Line], left_width: usize, gap: usize) -> Vec<Line> {
+    let count = left.len().max(right.len());
+    let mut out = Vec::with_capacity(count);
+    for i in 0..count {
+        let mut text = String::new();
+        let mut width = 0;
+        if let Some(line) = left.get(i) {
+            text.push_str(&line.text);
+            width = line.width;
+        }
+        if left_width > width {
+            text.push_str(&" ".repeat(left_width - width));
+        }
+        width = left_width + gap;
+        text.push_str(&" ".repeat(gap));
+        if let Some(line) = right.get(i) {
+            text.push_str(&line.text);
+            width += line.width;
+        }
+        out.push(Line { text, width });
+    }
+    out
+}
+
+fn build_sections(data: &FetchData, pal: &Palette, enabled: Option<&[String]>) -> Sections {
+    let on = |id: &str| enabled.map_or(true, |list| list.iter().any(|item| item == id));
+    let mut sections = Sections::default();
+
+    if on("os") {}
+    if on("host") {}
+    if on("kernel") {}
+    if on("uptime") {}
+    if on("session") {}
+    if on("shell") {}
+    if on("terminal") {}
+    if on("compositor") {}
+    if on("load") {}
+
+    if on("cpu") {}
+    if on("gpu") {}
+    if on("gpu_util") {}
+    if on("gpu_vram") {}
+    if on("memory") {}
+    if on("swap") {}
+    let disk_tone = |pct: u8| if pct >= 90 { Some(pal.warn) } else { None };
+    if on("disk_root") {}
+    if on("disk_media") {}
+    if on("disk_code") {}
+    if on("ip") {}
+    if on("link") {}
+    if on("processes") {}
+
+    if on("battery") {}
+    if on("battery_health") {}
+    if on("cpu_temp") {}
+    if on("gpu_temp") {}
+
+    sections
+}
+
+fn render(
+    theme: &Theme,
+    data: &FetchData,
+    quote: &str,
+    width: usize,
+    glyph: char,
+    title_variant: bool,
+    demo: bool,
+    enabled: Option<&[String]>,
+) -> Vec<Line> {
+    let pal = &theme.pal;
+    let mut lines = Vec::new();
+
+    let mut header = Line::new();
+    header.push("TACHYON", Some(pal.accent), true);
+    header.push(" // ", Some(pal.dim), false);
+    header.push(if title_variant { "SYSTEMS" } else { "FLIGHT DECK" }, Some(pal.fg), true);
+    if demo {
+        header.push(" · SIM", Some(pal.warn), false);
+    }
+    let right = format!("{} · {}", theme.name.to_uppercase(), theme.mode.to_uppercase());
+    let right_width = width_of(&right);
+    if header.width + right_width + 2 <= width {
+        header.pad(width - header.width - right_width);
+        header.push(&right, Some(pal.dim), false);
+    }
+    lines.push(header);
+
+    let subtitle = format!("{}@{}", data.user, data.hostname);
+    let mut sub = Line::new();
+    sub.push(&subtitle, Some(pal.dim), false);
+    lines.push(sub);
+
+    let mut rule = Line::new();
+    rule.push(&"─".repeat(width), Some(pal.dim), false);
+    lines.push(rule);
+
+    let sections = build_sections(data, pal, enabled);
+    let two_columns = theme.layout != "stack"
+        && width >= 120
+        && !sections.core.is_empty()
+        && !(sections.system.is_empty() && sections.power.is_empty());
+
+    if two_columns {
+        let left_width = (width - 2) / 2;
+        let right_width = width - 2 - left_width;
+        let mut left = section(glyph, Section::System.title(), &sections.system, left_width, pal);
+        if !sections.power.is_empty() {
+            if !left.is_empty() {
+                left.push(Line::new());
+            }
+            left.extend(section(glyph, Section::Power.title(), &sections.power, left_width, pal));
+        }
+        let right = section(glyph, Section::Core.title(), &sections.core, right_width, pal);
+        lines.extend(hcat(&left, &right, left_width, 2));
+    } else {
+        for (section_kind, rows) in [
+            (Section::System, &sections.system),
+            (Section::Core, &sections.core),
+            (Section::Power, &sections.power),
+        ] {
+            if !rows.is_empty() {
+                lines.extend(section(glyph, section_kind.title(), rows, width, pal));
+            }
+        }
+    }
+
+    if !quote.is_empty() {
+        lines.push(Line::new());
+        let mut note = Line::new();
+        note.push("NOTE", Some(pal.accent2), true);
+        note.push("  ", None, false);
+        note.push(&truncate(quote, width.saturating_sub(6)), Some(pal.dim), false);
+        lines.push(note);
+    }
+
+    lines
+}
+
+fn parse_args() -> Opts {
+    let mut opts = Opts::default();
+    let mut args = env::args().skip(1);
+    while let Some(arg) = args.next() {
+        match arg.as_str() {
+            "--demo" => opts.demo = true,
+            "--plain" => opts.plain = true,
+            "--static" => opts.no_motion = true,
+            "--no-logo" => opts.no_logo = true,
+            "-h" | "--help" => opts.help = true,
+            "-V" | "--version" => opts.version = true,
+            "--list-themes" => opts.list_themes = true,
+            "--tui" => opts.tui = true,
+            "--layout" => opts.layout = args.next(),
+            "--glyph" => opts.glyph = args.next(),
+            "--album" => opts.album = args.next(),
+            "--theme" => opts.theme = args.next(),
+            "--variant" => opts.variant = args.next(),
+            "--seed" => opts.seed = args.next().and_then(|value| value.parse().ok()),
+            "--logo" => opts.logo = args.next().map(PathBuf::from),
+            "--palettes" => opts.palettes = args.next().map(PathBuf::from),
+            "--quotes" => opts.quotes = args.next().map(PathBuf::from),
+            "--config" => opts.config = args.next().map(PathBuf::from),
+            "--state" => opts.state = args.next().map(PathBuf::from),
+            "--convert" => {
+                opts.convert_source = args.next().map(PathBuf::from);
+                opts.convert_destination = args.next().map(PathBuf::from);
+            }
+            other => {
+                eprintln!("tachyon: unknown argument: {}", other);
+                process::exit(2);
+            }
+        }
+    }
+    opts
+}
+
+fn help() {
+    println!(
+        "tachyon {}\n\
+         \n\
+         usage: tachyon [options]\n\
+         \n\
+         --demo            render synthetic values (no host reads)\n\
+         --tui             open the module/layout/album configurator\n\
+         --plain           no colours, no image\n\
+         --static          disable the reveal animation\n\
+         --no-logo         do not draw the kitty image logo\n\
+         --layout <name>   hud or stack\n\
+         --glyph <char>    section glyph (or random)\n\
+         --album <name>    pick the artwork from an album\n\
+         --theme <name>    override the active palette\n\
+         --variant <mode>  dark or light\n\
+         --seed <n>        deterministic layout/quote selection\n\
+         --logo <path>     PNG for the kitty graphics protocol\n\
+         --palettes <path> palette table (default ~/.local/share/tachyon/palettes.tsv)\n\
+         --quotes <path>   quote pool (default ~/.config/tachyon/quotes.txt)\n\
+         --config <path>   module/album config (default ~/.config/tachyon/fetch.conf)\n\
+         --state <path>    theme state (default ~/.local/state/tachyon/theme)\n\
+         --list-themes     print the palette table\n\
+         --convert <src> <dst>  convert an image to PNG (used for album ingest)\n\
+         -h, --help        show this help\n\
+         -V, --version     show the version",
+        VERSION
+    );
+}
+
+fn list_themes(opts: &Opts) {
+    if let Ok(text) = fs::read_to_string(palettes_path(opts)) {
+        let mut seen: Vec<String> = Vec::new();
+        for line in text.lines() {
+            if let Some((name, _, _, _, _)) = parse_palette_row(line) {
+                if !seen.contains(&name) {
+                    seen.push(name);
+                }
+            }
+        }
+        seen.sort();
+        for name in seen {
+            println!("{}", name);
+        }
+    } else {
+        println!("Solitude");
+    }
+}
+
+const MODULES: &[(&str, &str)] = &[
+    ("os", "OS"),
+    ("host", "Host"),
+    ("kernel", "Kernel"),
+    ("uptime", "Uptime"),
+    ("session", "Session"),
+    ("shell", "Shell"),
+    ("terminal", "Terminal"),
+    ("compositor", "Compositor"),
+    ("load", "Load"),
+    ("cpu", "CPU"),
+    ("gpu", "GPU"),
+    ("gpu_util", "GPU util"),
+    ("gpu_vram", "VRAM"),
+    ("memory", "Memory"),
+    ("swap", "Swap"),
+    ("disk_root", "Disk (/)"),
+    ("disk_media", "Media"),
+    ("disk_code", "Code"),
+    ("ip", "IP"),
+    ("link", "Link"),
+    ("processes", "Processes"),
+    ("battery", "Battery"),
+    ("battery_health", "Battery health"),
+    ("cpu_temp", "CPU temp"),
+    ("gpu_temp", "GPU temp"),
+];
+
+const GLYPHS: &[&str] = &["random", "▸", "▚", "◆", "▰"];
+const LAYOUTS: &[&str] = &["theme", "hud", "stack"];
+const MOTIONS: &[&str] = &["theme", "reveal", "off"];
+
+enum Key {
+    Up,
+    Down,
+    Enter,
+    Escape,
+    Backspace,
+    Char(char),
+    Other,
+}
+
+struct RawTty {
+    fd: i32,
+    original: libc::termios,
+}
+
+impl RawTty {
+    fn enable(file: &fs::File) -> Option<Self> {
+        let fd = file.as_raw_fd();
+        unsafe {
+            let mut current: libc::termios = std::mem::zeroed();
+            if libc::tcgetattr(fd, &mut current) != 0 {
+                return None;
+            }
+            let original = current;
+            let mut raw = current;
+            libc::cfmakeraw(&mut raw);
+            if libc::tcsetattr(fd, libc::TCSANOW, &raw) != 0 {
+                return None;
+            }
+            Some(RawTty { fd, original })
+        }
+    }
+}
+
+impl Drop for RawTty {
+    fn drop(&mut self) {
+        unsafe {
+            libc::tcsetattr(self.fd, libc::TCSANOW, &self.original);
+        }
+    }
+}
+
+struct ScreenGuard;
+
+impl Drop for ScreenGuard {
+    fn drop(&mut self) {
+        let mut out = io::stdout();
+        let _ = write!(out, "\x1b[?25h\x1b[?1049l");
+        let _ = out.flush();
+    }
+}
+
+fn read_key(tty: &mut fs::File) -> Option<Key> {
+    let mut byte = [0u8; 1];
+    tty.read_exact(&mut byte).ok()?;
+    match byte[0] {
+        0x1b => {
+            let mut sequence = [0u8; 2];
+            if tty.read_exact(&mut sequence).is_ok() {
+                match sequence {
+                    [0x5b, 0x41] => Some(Key::Up),
+                    [0x5b, 0x42] => Some(Key::Down),
+                    _ => Some(Key::Escape),
+                }
+            } else {
+                Some(Key::Escape)
+            }
+        }
+        0x0a | 0x0d => Some(Key::Enter),
+        0x7f | 0x08 => Some(Key::Backspace),
+        value if (32..127).contains(&value) => Some(Key::Char(value as char)),
+        _ => Some(Key::Other),
+    }
+}
+
+fn prompt_line(tty: &mut fs::File, label: &str) -> Option<String> {
+    print!("\x1b[H\x1b[2J{}", label);
+    let _ = io::stdout().flush();
+    let mut value = String::new();
+    loop {
+        match read_key(tty)? {
+            Key::Enter => return Some(value),
+            Key::Escape => return None,
+            Key::Backspace => {
+                if value.pop().is_some() {
+                    print!("\x08 \x08");
+                    let _ = io::stdout().flush();
+                }
+            }
+            Key::Char(c) => {
+                value.push(c);
+                print!("{}", c);
+                let _ = io::stdout().flush();
+            }
+            _ => {}
+        }
+    }
+}
+
+fn list_albums() -> Vec<String> {
+    let mut albums: Vec<String> = fs::read_dir(albums_root())
+        .ok()
+        .map(|entries| {
+            entries
+                .flatten()
+                .filter(|entry| entry.path().is_dir())
+                .map(|entry| entry.file_name().to_string_lossy().to_string())
+                .collect()
+        })
+        .unwrap_or_default();
+    albums.sort();
+    albums
+}
+
+fn add_photo(album: &str, source: &Path) -> Result<PathBuf, String> {
+    if !source.is_file() {
+        return Err(format!("not a file: {}", source.display()));
+    }
+    let dir = albums_root().join(album);
+    fs::create_dir_all(&dir).map_err(|error| error.to_string())?;
+    let stem: String = source
+        .file_stem()
+        .and_then(|value| value.to_str())
+        .unwrap_or("image")
+        .chars()
+        .map(|c| if c.is_ascii_alphanumeric() || c == '-' || c == '_' { c } else { '-' })
+        .collect();
+    let stem = if stem.is_empty() { "image".to_string() } else { stem };
+    let mut destination = dir.join(format!("{}.png", stem));
+    let mut index = 1;
+    while destination.exists() {
+        destination = dir.join(format!("{}-{}.png", stem, index));
+        index += 1;
+    }
+    let is_png = source
+        .extension()
+        .and_then(|value| value.to_str())
+        .map(|value| value.eq_ignore_ascii_case("png"))
+        .unwrap_or(false);
+    if is_png {
+        fs::copy(source, &destination).map_err(|error| error.to_string())?;
+    } else {
+        convert_photo(source, &destination)?;
+    }
+    Ok(destination)
+}
+
+fn convert_photo(source: &Path, destination: &Path) -> Result<(), String> {
+    let bytes = fs::read(source).map_err(|error| error.to_string())?;
+    let format = image::guess_format(&bytes).map_err(|error| error.to_string())?;
+    let picture = image::load_from_memory_with_format(&bytes, format).map_err(|error| error.to_string())?;
+    let picture = if picture.width() > 1600 {
+        picture.resize(1600, u32::MAX, image::imageops::FilterType::Lanczos3)
+    } else {
+        picture
+    };
+    picture
+        .save_with_format(destination, image::ImageFormat::Png)
+        .map_err(|error| error.to_string())
+}
+
+struct TuiState {
+    enabled: Vec<bool>,
+    cursor: usize,
+    glyph: usize,
+    layout: usize,
+    motion: usize,
+    album: usize,
+    albums: Vec<String>,
+    status: String,
+}
+
+impl TuiState {
+    fn new(config: &Config, _theme: &Theme) -> Self { unimplemented!("new") }
+}
+
+fn save_tui(path: &Path, state: &TuiState) -> io::Result<()> { unimplemented!("save_tui") }
+
+fn draw_tui(state: &TuiState, theme: &Theme, path: &Path, width: usize, height: usize) { unimplemented!("draw_tui") }
+
+fn run_tui(opts: &Opts) { unimplemented!("run_tui") }
+
+fn main() {
+    let mut opts = parse_args();
+    if opts.help {
+        help();
+        return;
+    }
+    if opts.version {
+        println!("tachyon {}", VERSION);
+        return;
+    }
+    if opts.list_themes {
+        list_themes(&opts);
+        return;
+    }
+    if let (Some(source), Some(destination)) = (&opts.convert_source, &opts.convert_destination) {
+        match convert_photo(source, destination) {
+            Ok(()) => return,
+            Err(error) => {
+                eprintln!("tachyon: convert failed: {}", error);
+                process::exit(1);
+            }
+        }
+    }
+    if opts.tui {
+        run_tui(&opts);
+        return;
+    }
+
+    let config = load_config(&config_path(&opts));
+    let theme = load_theme(&opts);
+    if let Some(layout) = &opts.layout {
+        if layout != "hud" && layout != "stack" {
+            eprintln!("tachyon: unknown layout: {}", layout);
+            process::exit(2);
+        }
+    }
+    let layout = opts
+        .layout
+        .clone()
+        .or_else(|| config.layout.clone())
+        .unwrap_or_else(|| theme.layout.clone());
+    let motion = config.motion.clone().unwrap_or_else(|| theme.motion.clone());
+    let theme = Theme { layout, motion, ..theme };
+
+    let mut rng = opts.seed.unwrap_or_else(|| {
+        let nanos = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_nanos() as u64).unwrap_or(0);
+        nanos ^ (process::id() as u64)
+    });
+
+    let quotes = load_quotes(&quotes_path(&opts));
+    let quote = if quotes.is_empty() {
+        String::new()
+    } else {
+        quotes[(next_rand(&mut rng) % quotes.len() as u64) as usize].clone()
+    };
+    let glyphs = ['▸', '▚', '◆', '▰'];
+    let glyph_choice = opts.glyph.clone().or_else(|| config.glyph.clone());
+    let glyph = match glyph_choice.as_deref() {
+        None | Some("random") | Some("mixed") => {
+            glyphs[(next_rand(&mut rng) % glyphs.len() as u64) as usize]
+        }
+        Some(value) => value.chars().next().unwrap_or('▸'),
+    };
+    let title_variant = next_rand(&mut rng) % 2 == 0;
+
+    let data = if opts.demo { demo_data() } else { collect_data() };
+
+    let (cols, _, xpixel, ypixel) = term_size();
+    let tty = io::stdout().is_terminal();
+
+    let logo = if tty && !opts.plain && !opts.no_logo && theme.layout != "stack" && in_kitty() {
+        select_logo(&opts, &config, &mut rng).and_then(|path| {
+            let (img_w, img_h) = png_size(&path)?;
+            let cols_for_logo = ((cols as f64) * 0.36).round() as usize;
+            let cols_for_logo = cols_for_logo.clamp(24, 44);
+            let indent = cols_for_logo + 3;
+            if cols <= indent + 52 {
+                return None;
+            }
+            let cell_ratio = if xpixel > 0 && ypixel > 0 {
+                (xpixel as f64 / cols as f64) / (ypixel as f64 / term_size().1 as f64)
+            } else {
+                0.5
+            };
+            let rows = ((cols_for_logo as f64) * cell_ratio * (img_h as f64 / img_w as f64)).ceil() as usize;
+            Some((path, cols_for_logo, rows.max(2)))
+        })
+    } else {
+        None
+    };
+
+    let indent = logo.as_ref().map(|(_, cols_for_logo, _)| cols_for_logo + 3).unwrap_or(0);
+    let width = cols.saturating_sub(indent + 1).max(30);
+    let lines = render(
+        &theme,
+        &data,
+        &quote,
+        width,
+        glyph,
+        title_variant,
+        opts.demo,
+        config.enabled.as_deref(),
+    );
+
+    let use_color = !opts.plain
+        && env::var_os("NO_COLOR").is_none()
+        && (tty || env::var_os("CLICOLOR_FORCE").is_some());
+    let animate = !opts.no_motion && theme.motion != "off" && tty;
+
+    let stdout = io::stdout();
+    let mut out = stdout.lock();
+
+    if let Some((path, columns, _)) = &logo {
+        let encoded = b64(path.to_string_lossy().as_bytes());
+        let _ = write!(
+            out,
+            "\x1b[s\x1b_Ga=T,f=100,t=f,c={},C=1;{}\x1b\\\x1b[u",
+            columns, encoded
+        );
+        if indent > 0 {
+            let _ = write!(out, "\x1b[{}C", indent);
+        }
+    }
+
+    for (index, line) in lines.iter().enumerate() {
+        if index > 0 {
+            let _ = write!(out, "\r\n");
+            if indent > 0 {
+                let _ = write!(out, "\x1b[{}C", indent);
+            }
+        }
+        if use_color {
+            let _ = write!(out, "{}", line.text);
+        } else {
+            let _ = write!(out, "{}", strip_ansi(&line.text));
+        }
+        if animate {
+            let _ = out.flush();
+            thread::sleep(Duration::from_millis(7));
+        }
+    }
+    let _ = write!(out, "\r\n");
+
+    if let Some((_, _, rows)) = &logo {
+        if *rows > lines.len() {
+            for _ in lines.len()..*rows {
+                let _ = write!(out, "\r\n");
+            }
+        }
+    }
+    let _ = out.flush();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn os_release_pretty_name() {
+        let text = "NAME=\"NixOS\"\nPRETTY_NAME=\"NixOS 26.11 (x86_64)\"\n";
+        assert_eq!(parse_os_release(text), "NixOS 26.11 (x86_64)");
+    }
+
+    #[test]
+    fn cpu_model_and_cores() {
+        let text = "processor\t: 0\nmodel name\t: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics\nprocessor\t: 1\nmodel name\t: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics\n";
+        let (model, cores) = parse_cpuinfo(text);
+        assert_eq!(cores, 2);
+        assert!(model.contains("Ryzen 7 7840HS"));
+        assert!(!model.contains("(R)"));
+    }
+
+    #[test]
+    fn meminfo_parses() {
+        let text = "MemTotal:       16000000 kB\nMemFree:         1000000 kB\nMemAvailable:    6000000 kB\n";
+        assert_eq!(parse_meminfo(text), Some((16_000_000, 6_000_000)));
+    }
+
+    #[test]
+    fn fib_trie_skips_loopback() {
+        let text = "     |-- 127.0.0.1\n        /32 host LOCAL\n     |-- 10.0.0.42\n        /32 host LOCAL\n";
+        assert_eq!(parse_fib_trie(text).as_deref(), Some("10.0.0.42"));
+    }
+
+    #[test]
+    fn uptime_formats() {
+        assert_eq!(fmt_uptime(0), "0m");
+        assert_eq!(fmt_uptime(3_600), "1h 00m");
+        assert_eq!(fmt_uptime(90_061), "1d 01h 01m");
+    }
+
+    #[test]
+    fn palette_row_parses() {
+        let line = "Solitude\tdark\t#101315\t#cacccc\t#4b4e55\t#798186\t#707070\t#9fa5a9\t#de6145\t#de6145\thud\treveal";
+        let parsed = parse_palette_row(line).expect("row");
+        assert_eq!(parsed.0, "Solitude");
+        assert_eq!(parsed.1, "dark");
+        assert_eq!(parsed.2.accent, (0x79, 0x81, 0x86));
+        assert_eq!(parsed.3, "hud");
+        assert_eq!(parsed.4, "reveal");
+    }
+
+    #[test]
+    fn base64_matches() {
+        assert_eq!(b64(b"hi"), "aGk=");
+        assert_eq!(b64(b"abc"), "YWJj");
+    }
+
+    #[test]
+    fn truncate_keeps_width() {
+        assert_eq!(truncate("abcdef", 4), "abc…");
+        assert_eq!(truncate("abc", 4), "abc");
+    }
+}

@@ -1,6 +1,6 @@
 [package]
 name = "tachyon"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 license = "MIT"
 authors = ["Mohamed Salahi"]
@@ -10,8 +10,8 @@ keywords = ["fetch", "system-information", "neofetch", "tui", "cli"]
 categories = ["command-line-utilities"]
 
 [dependencies]
-libc = "^0.2.171"
-image = { version = "^0.25.5", default-features = false, features = [ "jpeg", "png" ] }
+libc = "^0.2.186"
+image = { version = "0.25.8", default-features = false, features = [ "jpeg", "png" ] }
 
 [profile.release]
 opt-level = 3

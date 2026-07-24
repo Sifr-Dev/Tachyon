@@ -1,6 +1,6 @@
 [package]
 name = "tachyon-fetch"
-version = "0.5.0"
+version = "0.6.0"
 edition = "2021"
 rust-version = "1.88"
 license = "MIT"
@@ -15,7 +15,7 @@ name = "tachyon"
 path = "src/main.rs"
 
 [dependencies]
-libc = "^0.2.188"
+libc = "^0.2.189"
 image = { version = "0.25.8", default-features = false, features = [ "jpeg", "png" ] }
 ratatui = "0.30.2"
 crossterm = "0.29.0"

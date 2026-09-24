@@ -1,9 +1,13 @@
 {
-  "name": "tachyon-fetch",
-  "description": "Terminal system-readout / fetch tool",
+  "name": "Tachyon",
+  "displayName": "Tachyon",
+  "repo": "tachyon-fetch",
+  "description": "Terminal system readout built directly on /proc, /sys, DMI, hwmon and NVML",
+  "summary": "Single-process Rust fetch with 25 modules, a built-in configurator, palette and glyph engines, and no shell-outs or network calls.",
   "stack": [
     "cargo"
   ],
   "status": "active",
-  "primary_language": "Rust"
+  "primary_language": "Rust",
+  "license": "MIT"
 }

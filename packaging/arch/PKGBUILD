@@ -9,9 +9,20 @@ license=('MIT')
 depends=('gcc-libs' 'fontconfig')
 makedepends=('cargo' 'rust')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('b0f53b9b0947f5d96bfbb31c8ab241db251fe35830e921be52d2260a0f69b502')
+sha256sums=('16640b0a4f31a5181b86444596d69af78d87d9593aab5f7c6f8c0fc5ab718868')
 
 prepare() {
+  # GitHub names the archive root after the current repository, which is
+  # "Tachyon" while the package remains "tachyon-fetch". Normalise it before
+  # the build so the rest of the recipe is independent of the repository name.
+  if [ ! -d "$pkgname-$pkgver" ]; then
+    for dir in *-"$pkgver"; do
+      if [ -d "$dir" ]; then
+        mv "$dir" "$pkgname-$pkgver"
+        break
+      fi
+    done
+  fi
   cd "$pkgname-$pkgver"
   export RUSTUP_TOOLCHAIN=stable
   cargo fetch --locked --target host-tuple

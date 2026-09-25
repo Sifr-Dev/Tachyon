@@ -12,7 +12,7 @@ SRC_URI="
 	https://github.com/Sifr-Dev/tachyon-fetch/archive/refs/tags/v${PV}.tar.gz -> ${P}.tar.gz
 	$(cargo_crate_uris)
 "
-S="${WORKDIR}/${PN}-${PV}"
+S="${WORKDIR}/Tachyon-${PV}"
 
 LICENSE="MIT"
 SLOT="0"

@@ -33,7 +33,7 @@ one composed frame, and ships a built-in configurator. ASCII distro logos, a
 system-font text logo and kitty graphics artwork are supported.
 
 %prep
-%autosetup -a1 -n %{name}-%{version}
+%autosetup -a1 -n Tachyon-%{version}
 
 %build
 %cargo_build

@@ -17,7 +17,7 @@ distro logos, a system-font text logo and kitty graphics artwork are
 supported.
 
 %prep
-%autosetup -n %{name}-%{version} -p1
+%autosetup -n Tachyon-%{version} -p1
 
 %generate_buildrequires
 %cargo_generate_buildrequires

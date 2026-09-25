@@ -5,7 +5,7 @@ recipe builds from the immutable `v0.7.1` tag tarball, never from a branch
 archive.
 
 Release tarball: `https://github.com/Sifr-Dev/tachyon-fetch/archive/refs/tags/v0.7.1.tar.gz`
-SHA256: `b0f53b9b0947f5d96bfbb31c8ab241db251fe35830e921be52d2260a0f69b502`
+SHA256: `16640b0a4f31a5181b86444596d69af78d87d9593aab5f7c6f8c0fc5ab718868`
 
 ## Status per channel
 

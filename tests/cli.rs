@@ -23,12 +23,12 @@ fn run_env(root: &Path, args: &[&str], extra: &[(&str, String)]) -> Output {
         .env("XDG_STATE_HOME", root.join("state"))
         .env("NO_COLOR", "1")
         .env_remove("CLICOLOR_FORCE")
-        .env_remove("TACHYON_FETCH_CONFIG")
-        .env_remove("TACHYON_FETCH_PALETTES")
-        .env_remove("TACHYON_FETCH_QUOTES")
-        .env_remove("TACHYON_FETCH_STATE")
-        .env_remove("TACHYON_FETCH_LOGO")
-        .env_remove("TACHYON_FETCH_ALBUMS");
+        .env_remove("TACHYON_CONFIG")
+        .env_remove("TACHYON_PALETTES")
+        .env_remove("TACHYON_QUOTES")
+        .env_remove("TACHYON_STATE")
+        .env_remove("TACHYON_LOGO")
+        .env_remove("TACHYON_ALBUMS");
     for (key, value) in extra {
         command.env(key, value);
     }
@@ -122,7 +122,7 @@ fn config_env_override_is_honoured() {
     let root = sandbox("env-config");
     let path = root.join("elsewhere.conf");
     fs::write(&path, "enabled = uptime\n").expect("config");
-    let override_path = ("TACHYON_FETCH_CONFIG", path.display().to_string());
+    let override_path = ("TACHYON_CONFIG", path.display().to_string());
     let output = stdout(&run_env(
         &root,
         &["--demo", "--plain", "--seed", "1"],
@@ -200,10 +200,7 @@ fn rotation_advances_across_runs() {
          themes = Solitude,Hackerman\n",
     )
     .expect("config");
-    let albums = (
-        "TACHYON_FETCH_ALBUMS",
-        root.join("albums").display().to_string(),
-    );
+    let albums = ("TACHYON_ALBUMS", root.join("albums").display().to_string());
     let state = root.join("state/tachyon/rotation");
     let mut seen = Vec::new();
     for _ in 0..3 {

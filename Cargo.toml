@@ -1,12 +1,12 @@
 [package]
-name = "tachyon-fetch"
+name = "tachyon"
 version = "0.7.1"
 edition = "2021"
 rust-version = "1.88"
 license = "MIT"
 authors = ["Mohamed Salahy"]
 description = "A cockpit-grade system fetch engine with a built-in configurator"
-repository = "https://github.com/Sifr-Dev/tachyon-fetch"
+repository = "https://github.com/Sifr-Dev/Tachyon"
 keywords = ["fetch", "system-information", "neofetch", "tui", "cli"]
 categories = ["command-line-utilities"]
 

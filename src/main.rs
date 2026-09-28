@@ -426,7 +426,7 @@ fn palettes_path(opts: &Opts) -> PathBuf {
     if let Some(p) = &opts.palettes {
         return p.clone();
     }
-    if let Some(p) = env::var_os("TACHYON_FETCH_PALETTES") {
+    if let Some(p) = env::var_os("TACHYON_PALETTES") {
         return PathBuf::from(p);
     }
     xdg("XDG_DATA_HOME", ".local/share").join("tachyon/palettes.tsv")
@@ -436,7 +436,7 @@ fn quotes_path(opts: &Opts) -> PathBuf {
     if let Some(p) = &opts.quotes {
         return p.clone();
     }
-    if let Some(p) = env::var_os("TACHYON_FETCH_QUOTES") {
+    if let Some(p) = env::var_os("TACHYON_QUOTES") {
         return PathBuf::from(p);
     }
     xdg("XDG_CONFIG_HOME", ".config").join("tachyon/quotes.txt")
@@ -446,14 +446,14 @@ fn config_path(opts: &Opts) -> PathBuf {
     if let Some(path) = &opts.config {
         return path.clone();
     }
-    if let Some(path) = env::var_os("TACHYON_FETCH_CONFIG") {
+    if let Some(path) = env::var_os("TACHYON_CONFIG") {
         return PathBuf::from(path);
     }
     xdg("XDG_CONFIG_HOME", ".config").join("tachyon/fetch.conf")
 }
 
 fn albums_root() -> PathBuf {
-    env::var_os("TACHYON_FETCH_ALBUMS")
+    env::var_os("TACHYON_ALBUMS")
         .map(PathBuf::from)
         .unwrap_or_else(|| xdg("XDG_DATA_HOME", ".local/share").join("tachyon/albums"))
 }
@@ -471,14 +471,14 @@ fn state_path(opts: &Opts) -> PathBuf {
     if let Some(p) = &opts.state {
         return p.clone();
     }
-    if let Some(p) = env::var_os("TACHYON_FETCH_STATE") {
+    if let Some(p) = env::var_os("TACHYON_STATE") {
         return PathBuf::from(p);
     }
     xdg("XDG_STATE_HOME", ".local/state").join("tachyon/theme")
 }
 
 fn rotation_path(opts: &Opts) -> PathBuf {
-    if let Some(path) = env::var_os("TACHYON_FETCH_ROTATION") {
+    if let Some(path) = env::var_os("TACHYON_ROTATION") {
         return PathBuf::from(path);
     }
     state_path(opts).with_file_name("rotation")
@@ -1423,7 +1423,7 @@ fn select_logo(opts: &Opts, config: &Config, rng: &mut u64) -> Option<PathBuf> {
         .logo
         .clone()
         .or_else(|| config.image.clone())
-        .or_else(|| env::var_os("TACHYON_FETCH_LOGO").map(PathBuf::from));
+        .or_else(|| env::var_os("TACHYON_LOGO").map(PathBuf::from));
     if let Some(path) = explicit {
         if png_size(&path).is_some() {
             return Some(path);

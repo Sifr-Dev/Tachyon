@@ -686,7 +686,7 @@ fn keys(frame: &mut Frame, area: Rect, app: &App) {
         })
         .collect();
     let mut text = vec![RLine::from(RSpan::styled(
-        format!("  tachyon-fetch {} · configurator", crate::VERSION),
+        format!("  tachyon {} · configurator", crate::VERSION),
         util::fg(pal.accent).add_modifier(Modifier::BOLD),
     ))];
     text.extend(lines);

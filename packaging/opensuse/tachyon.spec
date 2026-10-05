@@ -1,5 +1,5 @@
 #
-# spec file for package tachyon-fetch
+# spec file for package tachyon
 #
 # Copyright (c) 2026 Mohamed Salahy
 #
@@ -15,13 +15,13 @@
 # Please submit bugfixes or comments via https://bugs.opensuse.org/
 #
 
-Name:           tachyon-fetch
+Name:           tachyon
 Version:        0.7.1
 Release:        0
 Summary:        Cockpit-grade system fetch with a built-in configurator
 License:        MIT
 Group:          System/Console
-URL:            https://github.com/Sifr-Dev/tachyon-fetch
+URL:            https://github.com/Sifr-Dev/Tachyon
 Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
 Source1:        vendor.tar.zst
 BuildRequires:  cargo-packaging
@@ -39,10 +39,7 @@ system-font text logo and kitty graphics artwork are supported.
 %cargo_build
 
 %install
-# The upstream binary is called "tachyon", which the openSUSE:Factory
-# "tachyon" package (a ray tracer) already owns at %{_bindir}/tachyon.
-# Install it under the package name to avoid a file conflict.
-install -Dpm 0755 target/release/tachyon %{buildroot}%{_bindir}/%{name}
+install -Dpm 0755 target/release/tachyon %{buildroot}%{_bindir}/tachyon
 
 %check
 %cargo_test

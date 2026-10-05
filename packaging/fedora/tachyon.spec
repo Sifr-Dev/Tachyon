@@ -1,9 +1,9 @@
-Name:           tachyon-fetch
+Name:           tachyon
 Version:        0.7.1
 Release:        1%{?dist}
 Summary:        Cockpit-grade system fetch with a configurator and distro logos
 License:        MIT
-URL:            https://github.com/Sifr-Dev/tachyon-fetch
+URL:            https://github.com/Sifr-Dev/Tachyon
 Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
 Patch0:         cargo-rpm-profile.patch
 BuildRequires:  rust-packaging
@@ -26,13 +26,10 @@ supported.
 %cargo_build
 
 %install
-# The upstream binary is called "tachyon", which the Fedora "tachyon"
-# package (a ray tracer) already owns at %{_bindir}/tachyon. Install it
-# under the package name to avoid a file conflict.
-install -Dm755 target/rpm/tachyon %{buildroot}%{_bindir}/%{name}
+install -Dm755 target/rpm/tachyon %{buildroot}%{_bindir}/tachyon
 
 %files
-%{_bindir}/%{name}
+%{_bindir}/tachyon
 %license LICENSE
 %license logos/LICENSE-fastfetch
 

@@ -8,12 +8,12 @@
 }:
 
 rustPlatform.buildRustPackage (finalAttrs: {
-  pname = "tachyon-fetch";
+  pname = "tachyon";
   version = "0.7.1";
 
   src = fetchFromGitHub {
     owner = "Sifr-Dev";
-    repo = "tachyon-fetch";
+    repo = "Tachyon";
     tag = "v${finalAttrs.version}";
     hash = "sha256-ZcjI+xsaVa1chF40FGxW4N+L46w4u4ClI2BDcQvGqNo=";
   };
@@ -33,7 +33,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   meta = {
     description = "Cockpit-grade system fetch with a built-in configurator and distro logos";
-    homepage = "https://github.com/Sifr-Dev/tachyon-fetch";
+    homepage = "https://github.com/Sifr-Dev/Tachyon";
     license = lib.licenses.mit;
     mainProgram = "tachyon";
     maintainers = with lib.maintainers; [ ];

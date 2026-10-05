@@ -39,7 +39,7 @@ jobs:
       - run: cargo build --release --locked
       - run: |
           VERSION="${{ steps.version.outputs.value }}"
-          NAME="tachyon-fetch-${VERSION}-arch-x86_64"
+          NAME="tachyon-${VERSION}-arch-x86_64"
           mkdir -p "dist/${NAME}"
           cp target/release/tachyon "dist/${NAME}/"
           cp LICENSE "dist/${NAME}/"
@@ -77,7 +77,7 @@ jobs:
       - run: cargo build --release --locked
       - run: |
           VERSION="${{ steps.version.outputs.value }}"
-          NAME="tachyon-fetch-${VERSION}-fedora-x86_64"
+          NAME="tachyon-${VERSION}-fedora-x86_64"
           mkdir -p "dist/${NAME}"
           cp target/release/tachyon "dist/${NAME}/"
           cp LICENSE "dist/${NAME}/"
@@ -87,14 +87,14 @@ jobs:
         run: |
           VERSION="${{ steps.version.outputs.value }}"
           mkdir -p /tmp/rpmbuild/SOURCES /tmp/rpmbuild/SPECS
-          curl -L --fail -o "/tmp/rpmbuild/SOURCES/tachyon-fetch-${VERSION}.tar.gz" \
-            "https://github.com/Sifr-Dev/tachyon-fetch/archive/refs/tags/v${VERSION}.tar.gz"
-          cp packaging/fedora/tachyon-fetch.spec /tmp/rpmbuild/SPECS/
+          curl -L --fail -o "/tmp/rpmbuild/SOURCES/tachyon-${VERSION}.tar.gz" \
+            "https://github.com/Sifr-Dev/Tachyon/archive/refs/tags/v${VERSION}.tar.gz"
+          cp packaging/fedora/tachyon.spec /tmp/rpmbuild/SPECS/
           cp packaging/fedora/*.patch /tmp/rpmbuild/SOURCES/
           rpmbuild -ba --nodeps \
             --define "_topdir /tmp/rpmbuild" \
             --define "_sourcedir /tmp/rpmbuild/SOURCES" \
-            /tmp/rpmbuild/SPECS/tachyon-fetch.spec
+            /tmp/rpmbuild/SPECS/tachyon.spec
           cp /tmp/rpmbuild/RPMS/x86_64/*.rpm .
       - uses: actions/upload-artifact@v4
         with:
@@ -127,7 +127,7 @@ jobs:
           cp -r packaging/debian /tmp/debbuild/debian
           cd /tmp/debbuild
           dpkg-buildpackage -b -us -uc -d
-          cp /tmp/tachyon-fetch_*.deb "$GITHUB_WORKSPACE/"
+          cp /tmp/tachyon_*.deb "$GITHUB_WORKSPACE/"
       - uses: actions/upload-artifact@v4
         with:
           name: ubuntu
@@ -159,14 +159,14 @@ jobs:
       - run: |
           VERSION=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
           grep -qx "pkgver=$VERSION" packaging/arch/PKGBUILD
-          grep -Eq "^Version:[[:space:]]*$VERSION$" packaging/fedora/tachyon-fetch.spec
-          grep -Eq "^Version:[[:space:]]*$VERSION$" packaging/opensuse/tachyon-fetch.spec
+          grep -Eq "^Version:[[:space:]]*$VERSION$" packaging/fedora/tachyon.spec
+          grep -Eq "^Version:[[:space:]]*$VERSION$" packaging/opensuse/tachyon.spec
           grep -Eq "^  version = \"$VERSION\";" packaging/nixpkgs/package.nix
           grep -q "($VERSION-1)" packaging/debian/changelog
-          test -f "packaging/gentoo/tachyon-fetch-$VERSION.ebuild"
-      - run: python3 packaging/gentoo/gen-crates.py --check packaging/gentoo/tachyon-fetch-*.ebuild
-      - run: rpmspec -q --qf '%{NAME} %{VERSION}\n' packaging/fedora/tachyon-fetch.spec
-      - run: rpmspec -q --qf '%{NAME} %{VERSION}\n' packaging/opensuse/tachyon-fetch.spec
+          test -f "packaging/gentoo/tachyon-$VERSION.ebuild"
+      - run: python3 packaging/gentoo/gen-crates.py --check packaging/gentoo/tachyon-*.ebuild
+      - run: rpmspec -q --qf '%{NAME} %{VERSION}\n' packaging/fedora/tachyon.spec
+      - run: rpmspec -q --qf '%{NAME} %{VERSION}\n' packaging/opensuse/tachyon.spec
       - run: dpkg-parsechangelog -l packaging/debian/changelog > /dev/null
       - name: packaging sources are self-consistent
         run: |

@@ -1,13 +1,13 @@
-Source: tachyon-fetch
+Source: tachyon
 Section: utils
 Priority: optional
 Maintainer: Mohamed Salahy <264395179+Sifr-Dev@users.noreply.github.com>
 Build-Depends: debhelper-compat (= 13), cargo, rustc (>= 1.88)
 Standards-Version: 4.7.0
 Rules-Requires-Root: no
-Homepage: https://github.com/Sifr-Dev/tachyon-fetch
+Homepage: https://github.com/Sifr-Dev/Tachyon
 
-Package: tachyon-fetch
+Package: tachyon
 Architecture: any
 Depends: ${misc:Depends}, fontconfig
 Description: Cockpit-grade system fetch with a configurator and distro logos

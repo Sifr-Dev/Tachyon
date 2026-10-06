@@ -1,5 +1,9 @@
 # Tachyon
 
+<p align="right">
+  <strong>English</strong> | <a href="README.ar.md">العربية</a>
+</p>
+
 **A cockpit-grade system fetch. One process, one pass, no shell-outs.**
 
 [![Rust](https://img.shields.io/badge/RUST-2021-ffb86b?style=for-the-badge&logo=rust&logoColor=0b0d10&labelColor=1b1f27)](https://www.rust-lang.org/)
@@ -167,3 +171,13 @@ set. Comments and unknown keys survive a configurator save.
 
 MIT; see [LICENSE](LICENSE). Bundled ASCII art carries its own notice in
 `logos/LICENSE-fastfetch`.
+
+---
+
+<p align="center">
+  <img src="assets/negative-mark.svg" alt="Negative" width="28">
+  <br>
+  Part of the <strong>Negative</strong> portfolio.
+  <br>
+  <strong>English</strong> | <a href="README.ar.md">العربية</a>
+</p>

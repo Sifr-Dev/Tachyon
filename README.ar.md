@@ -68,8 +68,8 @@ nix-build
 
 ```sh
 tachyon
-tachyon --demo --static --no-logo   # قيم اصطناعية، دون قراءة من الجهاز
-tachyon --tui                       # المُهيّئ
+tachyon --demo --static --no-logo   # synthetic values, no host reads
+tachyon --tui                       # configurator
 ```
 
 ## الاستخدام

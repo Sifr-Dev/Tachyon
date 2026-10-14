@@ -8,9 +8,9 @@ description = "A cockpit-grade system readout with a built-in configurator"
 license = "MIT"
 readme = "README.md"
 repository = "https://github.com/Sifr-Dev/Tachyon"
-homepage = "https://github.com/Sifr-Dev/Tachyon"
 keywords = ["fetch", "system-information", "neofetch", "tui", "cli"]
 categories = ["command-line-utilities", "hardware-support"]
+exclude = ["/.github", "/project.json"]
 
 [[bin]]
 name = "tachyon"

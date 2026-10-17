@@ -1,5 +1,13 @@
 # Tachyon
 
+```text
+█████  ███   ████ █   █ █   █  ███  █   █
+  █   █   █ █     █   █ █   █ █   █ ██  █
+  █   █████ █     █████  ███  █   █ █ █ █
+  █   █   █ █     █   █   █   █   █ █  ██
+  █   █   █  ████ █   █   █    ███  █   █
+```
+
 <p align="right">
   <strong>English</strong> | <a href="README.ar.md">العربية</a>
 </p>
@@ -17,6 +25,48 @@ Tachyon reads the state of the machine directly from `/proc`, `/sys`, DMI tables
 and hwmon, and opens NVML only when it is present. It composes one frame and
 exits. Nothing is shelled out to `uname`, `df`, `ip`, `systemctl` or
 `nvidia-smi`; there are no helper binaries, daemons, caches or network calls.
+
+## Run it
+
+In a 74-column terminal:
+
+```console
+$ tachyon --demo --static --no-logo --plain --layout stack
+TACHYON // FLIGHT DECK · SIM                              SOLITUDE · DARK
+pilot@tuf-a15
+─────────────────────────────────────────────────────────────────────────
+▸ SYSTEM ────────────────────────────────────────────────────────────────
+◈ OS          NixOS 26.11 (x86_64)
+▲ Host        ASUS TUF Gaming A15
+◆ Kernel      6.16.0
+◷ Uptime      2h 41m
+◇ Session     wayland
+❯ Shell       fish 4.0.1
+▤ Terminal    kitty
+▦ Compositor  Umbriel (Wayland)
+∿ Load        0.42 0.51 0.47
+◆ CORE ──────────────────────────────────────────────────────────────────
+▣ CPU        AMD Ryzen 7 (16)
+▧ GPU        NVIDIA GeForce RTX 4060 Laptop GPU
+◭ GPU util   37%
+▥ VRAM       3.2 / 8.0 GiB (40%)
+● Memory     4.6 / 15.0 GiB (31%)
+⇄ Swap       0.0 / 8.0 GiB (0%)
+▩ Disk (/)   214 GiB / 1.0 TiB (21%)
+◰ Media      612 GiB / 1.4 TiB (43%)
+◱ Code       18 GiB / 256 GiB (7%)
+⊙ IP         10.0.0.42
+⇉ Link       wlan0 · 866 Mb/s
+≡ Processes  412
+◆ POWER ─────────────────────────────────────────────────────────────────
+▮ Battery         87% [Charging]
+♡ Battery health  96%
+△ CPU temp        58 °C
+▽ GPU temp        52 °C
+
+“Nature has introduced great variety into the landscape, but man has dis…
+  -Rachel Carson
+```
 
 ## Current capabilities
 

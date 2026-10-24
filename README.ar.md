@@ -95,6 +95,14 @@ cargo build --release
 install -Dm755 target/release/tachyon ~/.local/bin/tachyon
 ```
 
+### التثبيت من crates.io
+
+```sh
+cargo install tachyon-fetch
+```
+
+اسم الحزمة `tachyon-fetch`، والملف التنفيذي المثبّت هو `tachyon`.
+
 ### التثبيت المباشر عبر Cargo
 
 ```sh

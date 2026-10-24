@@ -117,6 +117,14 @@ tachyon --demo --static --no-logo   # synthetic values, no host reads
 tachyon --tui                       # configurator
 ```
 
+From crates.io:
+
+```sh
+cargo install tachyon-fetch
+```
+
+The package is `tachyon-fetch`; the installed binary is `tachyon`.
+
 Or from the source tree:
 
 ```sh

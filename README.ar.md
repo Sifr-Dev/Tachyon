@@ -15,7 +15,7 @@
 <p dir="rtl" align="right"><strong>أداة لعرض حالة النظام بمستوى لوحة القيادة: عملية واحدة، وتمريرة واحدة، ودون استدعاء أي أوامر خارجية.</strong></p>
 
 <p align="center">
-  <img src="assets/negative-mark.svg" alt="Negative" width="36">
+  <img src="assets/mark.svg" alt="Sifr" width="36">
 </p>
 
 [![Rust](https://img.shields.io/badge/RUST-2021-ffb86b?style=for-the-badge&logo=rust&logoColor=0b0d10&labelColor=1b1f27)](https://www.rust-lang.org/)

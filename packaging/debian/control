@@ -2,16 +2,28 @@ Source: tachyon
 Section: utils
 Priority: optional
 Maintainer: Mohamed Salahy <264395179+mohamedsalahi@users.noreply.github.com>
-Build-Depends: debhelper-compat (= 13), cargo, rustc (>= 1.88)
-Standards-Version: 4.7.0
+Build-Depends: debhelper-compat (= 13),
+               cargo,
+               rustc (>= 1.88)
+Standards-Version: 4.7.4
 Rules-Requires-Root: no
 Homepage: https://github.com/Sifr-Dev/Tachyon
+Vcs-Git: https://github.com/Sifr-Dev/Tachyon.git
+Vcs-Browser: https://github.com/Sifr-Dev/Tachyon
 
 Package: tachyon
 Architecture: any
-Depends: ${misc:Depends}, fontconfig
-Description: Cockpit-grade system fetch with a configurator and distro logos
- A single-process system fetch that reads /proc, /sys, DMI and hwmon,
- renders one composed frame, and ships a built-in configurator. ASCII
- distro logos, a system-font text logo and kitty graphics artwork are
- supported.
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+         fontconfig
+Description: cockpit-grade system fetch with a built-in configurator
+ Tachyon reads the state of the machine from /proc, /sys, DMI tables and
+ hwmon, opens NVML when the driver is present, composes a single frame and
+ exits.
+ .
+ It does not shell out to uname, df, ip, systemctl or nvidia-smi, and it needs
+ no helper binaries, daemon, cache or network access. A built-in configurator
+ edits the theme, layout, glyphs and logo, and a frame can use the ASCII
+ distribution logos, a system-font text logo or kitty graphics artwork. The
+ glyph and font pickers call fc-list and fc-match, which is why fontconfig is
+ a runtime dependency.

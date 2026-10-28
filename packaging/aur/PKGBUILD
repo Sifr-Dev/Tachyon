@@ -1,0 +1,45 @@
+# Maintainer: Mohamed Salahy <264395179+mohamedsalahi@users.noreply.github.com>
+pkgname=tachyon
+pkgver=0.7.1
+pkgrel=1
+pkgdesc='Cockpit-grade system fetch with a built-in configurator and distro logos'
+arch=('x86_64' 'aarch64')
+url='https://github.com/Sifr-Dev/Tachyon'
+license=('MIT')
+depends=('gcc-libs' 'fontconfig')
+makedepends=('cargo' 'rust')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('16640b0a4f31a5181b86444596d69af78d87d9593aab5f7c6f8c0fc5ab718868')
+
+prepare() {
+  # GitHub names the archive root after the repository, which is "Tachyon",
+  # while the package is lowercase "tachyon". Normalise the case before the
+  # build so the rest of the recipe is independent of the repository name.
+  if [ ! -d "$pkgname-$pkgver" ]; then
+    for dir in *-"$pkgver"; do
+      if [ -d "$dir" ]; then
+        mv "$dir" "$pkgname-$pkgver"
+        break
+      fi
+    done
+  fi
+  cd "$pkgname-$pkgver"
+  cargo fetch --locked
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  cargo build --frozen --release
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  cargo test --frozen --release
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm755 target/release/tachyon "$pkgdir/usr/bin/tachyon"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 logos/LICENSE-fastfetch "$pkgdir/usr/share/licenses/$pkgname/LICENSE-fastfetch"
+}

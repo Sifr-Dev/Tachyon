@@ -17,7 +17,7 @@
 [![Rust](https://img.shields.io/badge/RUST-2021-ffb86b?style=for-the-badge&logo=rust&logoColor=0b0d10&labelColor=1b1f27)](https://www.rust-lang.org/)
 [![CI](https://github.com/Sifr-Dev/Tachyon/actions/workflows/ci.yml/badge.svg)](https://github.com/Sifr-Dev/Tachyon/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/LICENSE-MIT-2ea043?style=for-the-badge&labelColor=1b1f27)](LICENSE)
-[![Platform](https://img.shields.io/badge/LINUX-x86__64-58a6ff?style=for-the-badge&logo=linux&logoColor=0b0d10&labelColor=1b1f27)](#limitations)
+[![Platform](https://img.shields.io/badge/LINUX-x86__64-58a6ff?style=for-the-badge&logo=linux&logoColor=0b0d10&labelColor=1b1f27)](#what-it-does-not-do)
 
 ## What it is
 
@@ -26,9 +26,12 @@ and hwmon, and opens NVML only when it is present. It composes one frame and
 exits. Nothing is shelled out to `uname`, `df`, `ip`, `systemctl` or
 `nvidia-smi`; there are no helper binaries, daemons, caches or network calls.
 
-## Run it
+It is for anyone who wants the machine's state on one screen in a terminal,
+with no runtime to install and no service to keep running.
 
-In a 74-column terminal:
+## The frame
+
+The output below is a real capture, run in a 74-column terminal:
 
 ```console
 $ tachyon --demo --static --no-logo --plain --layout stack
@@ -68,6 +71,61 @@ pilot@tuf-a15
   -Rachel Carson
 ```
 
+## Install
+
+From crates.io:
+
+```sh
+cargo install tachyon-fetch
+```
+
+The package is `tachyon-fetch`; the installed binary is `tachyon`. Tachyon
+needs a Linux host and Rust 1.88 or newer.
+
+From the source tree:
+
+```sh
+git clone https://github.com/Sifr-Dev/Tachyon.git
+cd Tachyon
+cargo build --release
+install -Dm755 target/release/tachyon ~/.local/bin/tachyon
+```
+
+Or let Cargo build it from the repository:
+
+```sh
+cargo install --git https://github.com/Sifr-Dev/Tachyon --locked
+```
+
+On Nix:
+
+```sh
+nix-build
+./result/bin/tachyon
+```
+
+`default.nix` builds from the checkout with `Cargo.lock` and wraps the binary
+with fontconfig.
+
+## What it does not do
+
+- It is not a monitor. Each invocation renders one snapshot of one host.
+- It does not read any network state beyond the local link table, and it never
+  makes a network call. There are no remote, cluster or service metrics.
+- It does not shell out to system tools. GPU utilisation, VRAM and temperature
+  come from NVML when the driver is present; without NVML those fields are
+  absent rather than estimated.
+- It does not run on macOS or Windows. The collection layer depends on
+  `/proc`, `/sys`, DMI and hwmon.
+- It does not emit a stable machine-readable format. The flag surface is
+  documented below; the frame is text for humans.
+- It does not keep a daemon or a cache. It writes a file only when the
+  configurator saves one or rotation advances.
+- It does not draw kitty images in terminals that lack the kitty graphics
+  protocol. Text logos use braille and work without an image protocol.
+- The instrument panel is still being refined; the collection layer is the
+  stable part.
+
 ## Current capabilities
 
 - **25 individually toggleable modules** across system, compute, storage,
@@ -104,46 +162,17 @@ pilot@tuf-a15
 
 ## Quick start
 
-Requirements: a recent stable Rust toolchain (MSRV 1.88) and a Linux host.
-
 ```sh
-git clone https://github.com/Sifr-Dev/Tachyon.git
-cd Tachyon
-cargo build --release
-install -Dm755 target/release/tachyon ~/.local/bin/tachyon
-
 tachyon
 tachyon --demo --static --no-logo   # synthetic values, no host reads
 tachyon --tui                       # configurator
 ```
 
-From crates.io:
-
-```sh
-cargo install tachyon-fetch
-```
-
-The package is `tachyon-fetch`; the installed binary is `tachyon`.
-
-Or from the source tree:
-
-```sh
-cargo install --git https://github.com/Sifr-Dev/Tachyon --locked
-```
-
-On Nix:
-
-```sh
-nix-build
-./result/bin/tachyon
-```
-
-`default.nix` builds from the checkout with `Cargo.lock` and wraps the binary
-with fontconfig.
+`tachyon --help` lists the full flag surface.
 
 ## Verification
 
-Executed on 2025-10-22 on Linux x86-64 with Rust 1.100.0:
+Executed on 2026-08-27 on Linux x86-64 with Rust 1.100.0:
 
 ```sh
 cargo fmt -- --check
@@ -167,7 +196,7 @@ src/rotate.rs    artwork/palette rotation cursors
 src/tui/         configurator: input, view, rendering
 tests/cli.rs     process-level CLI and deterministic render tests
 logos/           ASCII art and its format documentation
-packaging/arch   Arch package recipe exercised in CI
+packaging/       distribution recipes: AUR, Debian, Fedora, Gentoo, Nix, openSUSE
 ```
 
 ## Benchmarks
@@ -203,21 +232,6 @@ are a twelve-column TSV (`name variant bg fg dim accent accent2 ok warn error
 layout motion`), so an external theme module can extend or override the built-in
 set. Comments and unknown keys survive a configurator save.
 
-## Limitations
-
-- Linux only; the collection layer depends on `/proc`, `/sys`, DMI and hwmon.
-- NVML is optional. Without it, GPU utilisation, VRAM and temperature are
-  absent rather than estimated.
-- Only one resolved set of values is shown per invocation; this is a snapshot,
-  not a monitor.
-- Kitty-protocol images require a terminal that implements that protocol. Text
-  logos use braille and work without an image protocol.
-- The text-logo rasterizer skips TTC collections; the glyph browser still reads
-  their character maps.
-- No network access by design, so no remote or cluster metrics.
-- The instrument panel is still being refined; the collection layer is the
-  stable part.
-
 ## Roadmap (NOT IMPLEMENTED)
 
 - Additional platform backends.
@@ -234,8 +248,6 @@ MIT; see [LICENSE](LICENSE). Bundled ASCII art carries its own notice in
 
 <p align="center">
   <img src="assets/mark.svg" alt="Sifr" width="28">
-  <br>
-  Part of the <strong>Negative</strong> portfolio.
   <br>
   <strong>English</strong> | <a href="README.ar.md">العربية</a>
 </p>

@@ -158,10 +158,11 @@ jobs:
       - run: bash -n packaging/arch/PKGBUILD packaging/gentoo/*.ebuild
       - run: |
           VERSION=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          grep -qx "pkgver=$VERSION" packaging/aur/PKGBUILD
           grep -qx "pkgver=$VERSION" packaging/arch/PKGBUILD
           grep -Eq "^Version:[[:space:]]*$VERSION$" packaging/fedora/tachyon.spec
           grep -Eq "^Version:[[:space:]]*$VERSION$" packaging/opensuse/tachyon.spec
-          grep -Eq "^  version = \"$VERSION\";" packaging/nixpkgs/package.nix
+          grep -Eq "^  version = \"$VERSION\";" packaging/nix/default.nix
           grep -q "($VERSION-1)" packaging/debian/changelog
           test -f "packaging/gentoo/tachyon-$VERSION.ebuild"
       - run: python3 packaging/gentoo/gen-crates.py --check packaging/gentoo/tachyon-*.ebuild
@@ -174,14 +175,15 @@ jobs:
           # This compares fields without needing makepkg; the authoritative
           # makepkg-generated comparison runs in the aur-srcinfo job below.
           python3 packaging/arch/check-srcinfo.py
+          python3 packaging/aur/check-srcinfo.py
       - name: source hashes agree across recipes
         run: |
           SHA=$(grep -oE "^sha256sums=\('[0-9a-f]{64}'\)" packaging/arch/PKGBUILD | grep -oE "[0-9a-f]{64}")
           test -n "$SHA"
           grep -q "$SHA" packaging/fedora/sources
-          grep -q "tag = \"v\${finalAttrs.version}\";" packaging/nixpkgs/package.nix
+          grep -q "tag = \"v\${finalAttrs.version}\";" packaging/nix/default.nix
           # fetchFromGitHub hashes the unpacked tree recursively, not the tarball.
-          grep -q 'hash = "sha256-ZcjI+xsaVa1chF40FGxW4N+L46w4u4ClI2BDcQvGqNo=";' packaging/nixpkgs/package.nix
+          grep -q 'hash = "sha256-ZcjI+xsaVa1chF40FGxW4N+L46w4u4ClI2BDcQvGqNo=";' packaging/nix/default.nix
           echo "all recipes pin $SHA and the verified Nix source-tree hash"
 
   aur-srcinfo:

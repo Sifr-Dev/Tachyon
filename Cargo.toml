@@ -1,6 +1,6 @@
 [package]
 name = "tachyon-fetch"
-version = "0.7.1"
+version = "0.7.2"
 edition = "2021"
 rust-version = "1.88"
 authors = ["Mohamed Salahy"]
@@ -21,7 +21,7 @@ libc = ">=0.2.189, <0.3.0"
 image = { version = "0.25.8", default-features = false, features = [ "jpeg", "png" ] }
 ratatui = "0.30.2"
 crossterm = "0.29.0"
-fontdue = "^0.9.4"
+fontdue = "0.9"
 ttf-parser = "0.25"
 
 [profile.release]

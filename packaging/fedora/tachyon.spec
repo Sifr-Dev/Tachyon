@@ -1,5 +1,5 @@
 Name:           tachyon
-Version:        0.7.1
+Version:        0.7.2
 Release:        1%{?dist}
 Summary:        Cockpit-grade system fetch with a configurator and distro logos
 License:        MIT
@@ -34,6 +34,9 @@ install -Dm755 target/rpm/tachyon %{buildroot}%{_bindir}/tachyon
 %license logos/LICENSE-fastfetch
 
 %changelog
+* Wed Dec 02 2026 Mohamed Salahy <264395179+mohamedsalahi@users.noreply.github.com> - 0.7.2-1
+- Update to 0.7.2
+
 * Tue Oct 20 2026 Mohamed Salahy <264395179+mohamedsalahi@users.noreply.github.com> - 0.7.1-1
 - Update to 0.7.1
 

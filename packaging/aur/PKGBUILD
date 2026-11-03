@@ -1,6 +1,6 @@
 # Maintainer: Mohamed Salahy <264395179+mohamedsalahi@users.noreply.github.com>
 pkgname=tachyon
-pkgver=0.7.1
+pkgver=0.7.2
 pkgrel=1
 pkgdesc='Cockpit-grade system fetch with a built-in configurator and distro logos'
 arch=('x86_64' 'aarch64')

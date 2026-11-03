@@ -1,6 +1,6 @@
 pkgbase = tachyon
 	pkgdesc = Cockpit-grade system fetch with a built-in configurator and distro logos
-	pkgver = 0.7.1
+	pkgver = 0.7.2
 	pkgrel = 1
 	url = https://github.com/Sifr-Dev/Tachyon
 	arch = x86_64
@@ -10,7 +10,7 @@ pkgbase = tachyon
 	makedepends = rust
 	depends = gcc-libs
 	depends = fontconfig
-	source = tachyon-0.7.1.tar.gz::https://github.com/Sifr-Dev/Tachyon/archive/refs/tags/v0.7.1.tar.gz
+	source = tachyon-0.7.2.tar.gz::https://github.com/Sifr-Dev/Tachyon/archive/refs/tags/v0.7.2.tar.gz
 	sha256sums = 16640b0a4f31a5181b86444596d69af78d87d9593aab5f7c6f8c0fc5ab718868
 
 pkgname = tachyon

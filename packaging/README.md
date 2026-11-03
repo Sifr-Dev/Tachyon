@@ -1,16 +1,16 @@
 # Distribution packaging
 
-Source recipes for Tachyon 0.7.1. The AUR and Nix expressions are in this
+Source recipes for Tachyon 0.7.2. The AUR and Nix expressions are in this
 directory; the remaining channel directories are kept for reference and are
 summarised at the end.
 
-Every recipe builds from the `v0.7.1` tag tarball, never from a branch archive.
+Every recipe builds from the `v0.7.2` tag tarball, never from a branch archive.
 
 | Item | Value |
 |---|---|
-| Release tarball | `https://github.com/Sifr-Dev/Tachyon/archive/refs/tags/v0.7.1.tar.gz` |
+| Release tarball | `https://github.com/Sifr-Dev/Tachyon/archive/refs/tags/v0.7.2.tar.gz` |
 | SHA256 | `16640b0a4f31a5181b86444596d69af78d87d9593aab5f7c6f8c0fc5ab718868` |
-| Archive root | `Tachyon-0.7.1` |
+| Archive root | `Tachyon-0.7.2` |
 
 The tag tarball is the source for every distribution recipe, and the crate on
 crates.io is published from the same tag. The package and binary in the
@@ -60,7 +60,7 @@ nix-build -E 'with import <nixpkgs> {}; callPackage ./packaging/nix/default.nix 
 
 Values to keep aligned:
 
-- `version = "0.7.1"`.
+- `version = "0.7.2"`.
 - `src.hash` is the recursive Nix hash of the unpacked tag tree:
   `sha256-ZcjI+xsaVa1chF40FGxW4N+L46w4u4ClI2BDcQvGqNo=`. It is not the SHA256
   of the `.tar.gz`.

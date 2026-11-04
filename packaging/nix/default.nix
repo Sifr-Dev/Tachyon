@@ -15,10 +15,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
     owner = "Sifr-Dev";
     repo = "Tachyon";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-ZcjI+xsaVa1chF40FGxW4N+L46w4u4ClI2BDcQvGqNo=";
+    hash = "sha256-Wuxfw5q6JeNvCv4y6wH9Mk9BWueOoiekDfeBi3JzErQ=";
   };
 
-  cargoHash = "sha256-pkSuVtVWv/LELCSzF/CEFZwvFCXnunVhfS8Usp4dAP8=";
+  cargoHash = "sha256-xPXckwEt4/wZ0dub4NoUIF2w1MT+v7sYu+6blWBBqRM=";
 
   nativeBuildInputs = [ makeWrapper ];
 

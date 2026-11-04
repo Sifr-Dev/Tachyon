@@ -9,7 +9,7 @@ license=('MIT')
 depends=('gcc-libs' 'fontconfig')
 makedepends=('cargo' 'rust')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('16640b0a4f31a5181b86444596d69af78d87d9593aab5f7c6f8c0fc5ab718868')
+sha256sums=('d89de368220a19ad7eed89a28a99c95a682481879c605cc413fc327e6ec67228')
 
 prepare() {
   # GitHub names the archive root after the repository, which is "Tachyon",

@@ -178,12 +178,13 @@ jobs:
           python3 packaging/aur/check-srcinfo.py
       - name: source hashes agree across recipes
         run: |
-          SHA=$(grep -oE "^sha256sums=\('[0-9a-f]{64}'\)" packaging/arch/PKGBUILD | grep -oE "[0-9a-f]{64}")
+          SHA=$(grep -oE "^sha256sums=\('[0-9a-f]{64}'\)" packaging/aur/PKGBUILD | grep -oE "[0-9a-f]{64}")
           test -n "$SHA"
+          grep -q "$SHA" packaging/arch/PKGBUILD
           grep -q "$SHA" packaging/fedora/sources
           grep -q "tag = \"v\${finalAttrs.version}\";" packaging/nix/default.nix
           # fetchFromGitHub hashes the unpacked tree recursively, not the tarball.
-          grep -q 'hash = "sha256-ZcjI+xsaVa1chF40FGxW4N+L46w4u4ClI2BDcQvGqNo=";' packaging/nix/default.nix
+          grep -q 'hash = "sha256-Wuxfw5q6JeNvCv4y6wH9Mk9BWueOoiekDfeBi3JzErQ=";' packaging/nix/default.nix
           echo "all recipes pin $SHA and the verified Nix source-tree hash"
 
   aur-srcinfo:

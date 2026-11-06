@@ -3,7 +3,7 @@
 # Debian builds must not reach the network, and the crate has 206 registry
 # dependencies. Vendor them before building:
 #
-#   cargo vendor --locked debian/cargo_home/vendor > debian/cargo_home/config.toml
+#   cargo vendor --locked "$PWD/debian/vendor" > debian/cargo_home/config.toml
 #
 # The command writes the source replacement that Cargo reads from
 # debian/cargo_home/config.toml. The build then runs fully offline.

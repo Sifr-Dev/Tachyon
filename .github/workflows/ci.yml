@@ -130,7 +130,7 @@ jobs:
           # Cargo.lock have to be vendored first. The command also writes the
           # source replacement that Cargo reads.
           mkdir -p debian/cargo_home
-          cargo vendor --locked "$PWD/debian/vendor" > debian/cargo_home/config.toml
+          cargo vendor --locked "$PWD/vendor" > debian/cargo_home/config.toml
           dpkg-buildpackage -b -us -uc -d
           cp /tmp/tachyon_*.deb "$GITHUB_WORKSPACE/"
       - uses: actions/upload-artifact@v4

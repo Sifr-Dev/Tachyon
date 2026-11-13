@@ -3,6 +3,7 @@
 # Debian builds must not reach the network, and the crate has 206 registry
 # dependencies. Vendor them before building:
 #
+#   mkdir -p debian/cargo_home
 #   cargo vendor --locked "$PWD/debian/vendor" > debian/cargo_home/config.toml
 #
 # The command writes the source replacement that Cargo reads from

@@ -12,7 +12,7 @@
 |---|---|---|
 | `os` | `/etc/os-release` | يقرأ `PRETTY_NAME` أو `NAME`؛ ويسقط إلى `Linux` |
 | `host` | `/sys/class/dmi/id/product_name` | يسقط إلى اسم المضيف |
-| `kernel` | `/proc/sys/kernel/osrelease` | — |
+| `kernel` | `/proc/sys/kernel/osrelease` | - |
 | `uptime` | `/proc/uptime` | يُنسَّق إلى أيام/ساعات/دقائق |
 | `session` | `XDG_SESSION_TYPE` | يسقط إلى `tty` |
 | `shell` | `SHELL` | يُعرض اسم الملف فقط |
@@ -24,13 +24,13 @@
 | `gpu_util`, `gpu_vram`, `gpu_temp` | NVML عبر `dlopen` | غياب المكتبة يعني غياب القيمة |
 | `memory`, `swap` | `/proc/meminfo` | وحدات ثنائية أو عشرية حسب `units` |
 | `disk_root`, `disk_media`, `disk_code` | `statvfs` على `/` و`/media` و`/code` | يُتخطى المسار غير الموجود |
-| `ip` | `/proc/net/fib_trie` | — |
+| `ip` | `/proc/net/fib_trie` | - |
 | `link` | `/sys/class/net/*/operstate` و`speed` | يتجاهل `lo` والواجهات غير النشطة |
-| `processes` | عدّ المجلدات الرقمية في `/proc` | — |
+| `processes` | عدّ المجلدات الرقمية في `/proc` | - |
 | `battery` | `/sys/class/power_supply/BAT*` | السعة والحالة |
-| `battery_health` | `energy_full`/`charge_full` مقابل التصميم | — |
-| `cpu_temp` | hwmon: `k10temp`, `zenpower`, `coretemp` | — |
-| `gpu_temp` | NVML ثم hwmon `nvidia` | — |
+| `battery_health` | `energy_full`/`charge_full` مقابل التصميم | - |
+| `cpu_temp` | hwmon: `k10temp`, `zenpower`, `coretemp` | - |
+| `gpu_temp` | NVML ثم hwmon `nvidia` | - |
 
 كل قيمة مفقودة تُعرض كغياب أو تُسقط، ولا تُستبدل بقيمة مقدّرة.
 

@@ -1,21 +1,39 @@
 # Distribution packaging
 
-Source recipes for Tachyon 0.7.2. The AUR and Nix expressions are in this
+Source recipes for Tachyon 0.7.3. The AUR and Nix expressions are in this
 directory; the remaining channel directories are kept for reference and are
 summarised at the end.
 
-Every recipe builds from the `v0.7.2` tag tarball, never from a branch archive.
+Every recipe builds from the `v0.7.3` tag tarball, never from a branch archive.
 
 | Item | Value |
 |---|---|
-| Release tarball | `https://github.com/Sifr-Dev/Tachyon/archive/refs/tags/v0.7.2.tar.gz` |
+| Release tarball | `https://github.com/Sifr-Dev/Tachyon/archive/refs/tags/v0.7.3.tar.gz` |
 | SHA256 | `d89de368220a19ad7eed89a28a99c95a682481879c605cc413fc327e6ec67228` |
-| Archive root | `Tachyon-0.7.2` |
+| Archive root | `Tachyon-0.7.3` |
 
-The tag tarball is the source for every distribution recipe, and the crate on
-crates.io is published from the same tag. Upstream publishes the crate as
-`tachyon-fetch`; every recipe here builds a package named `tachyon` and
-installs a binary named `tachyon`. The repository keeps the capitalised name.
+Upstream publishes the crate as `tachyon-fetch`; every recipe here builds a
+package named `tachyon` and installs a binary named `tachyon`. The repository
+keeps the capitalised name.
+
+## Recipes and the crate
+
+`packaging/` is development material. `Cargo.toml` excludes it from the crate
+archive, so a published crate carries the source, both READMEs, the licence,
+the changelog, the Arabic reference and the built-in art, and no recipes.
+
+The rule that follows: recipes live outside the crate, and the hash a recipe
+pins is the hash of the archive it builds from. The crate archive hash is fixed
+by the source tree alone, so editing a recipe cannot change it or invalidate
+the checksum that records it.
+
+The AUR, Arch, Fedora, Gentoo and openSUSE recipes build from the release tag
+tarball, whose hash is fixed when the tag is created. The Nix expression builds
+from the published `.crate` through `fetchCrate` and pins that tarball's hash.
+In both cases the hash can only be recorded after the archive exists, so a tag
+never contains the checksum of the archive built from that same tag. The recipe
+and hash checks therefore gate `main` and pull requests, and a tag build
+produces and attaches the release artefacts.
 
 ## AUR
 
@@ -38,9 +56,6 @@ failure instead of a skipped check.
 
 `arch/` is the copy CI builds in a clean container: it pins `x86_64` only and
 forces the stable Rust toolchain. Keep it in step with `aur/`.
-
-The 0.7.2 recipe was built with `makepkg` 7.1.0: the source checksum verified,
-the release build succeeded and the 76 tests in `check()` passed.
 
 The recipe installs `/usr/bin/tachyon` and runs the test suite in `check()`.
 `depends` are `gcc-libs` and `fontconfig`; the glyph and font pickers call
@@ -67,19 +82,16 @@ nix-build -E 'with import <nixpkgs> {}; callPackage ./packaging/nix/default.nix 
 
 Values to keep aligned:
 
-- `version = "0.7.2"`.
-- `src.hash` is the recursive Nix hash of the unpacked tag tree:
-  `sha256-Wuxfw5q6JeNvCv4y6wH9Mk9BWueOoiekDfeBi3JzErQ=`. It is not the SHA256
-  of the `.tar.gz`.
-- `cargoHash = "sha256-xPXckwEt4/wZ0dub4NoUIF2w1MT+v7sYu+6blWBBqRM="` covers the
-  registry crates from `Cargo.lock`.
+- `version = "0.7.3"`.
+- `src` is `fetchCrate` for `tachyon-fetch` 0.7.3. `src.hash` is the SHA256 of
+  the published `.crate` tarball in SRI form. It is not a git tree hash and it
+  does not depend on any file under `packaging/`.
+- `cargoHash` covers the registry crates from `Cargo.lock`.
 - `versionCheckHook` runs `tachyon --version` against `version` after install.
 
-The 0.7.2 expression was built with Nix 2.36.0 against `nixos-unstable` (Rust
-1.99.1) on 2026-08-27: the fetch, the vendored crates, the build and the
-`versionCheckHook` install check passed with `tachyon 0.7.2`.
-A `nixpkgs` pull request still needs a `maintainers/maintainer-list.nix` entry
-referenced from `meta.maintainers`.
+The expression is built on every push to `main` and pull request, which is the
+gate that keeps the crate hash honest. The tag build does not run it: the tag
+cannot record the hash of the crate built from the tag itself.
 
 ## Other channels
 
@@ -90,12 +102,16 @@ recipe on a release.
 
 ## Releasing a new version
 
-1. Tag `vX.Y.Z` and publish the GitHub release.
-2. Run `sha256sum` on the tag tarball.
-3. Update `pkgver` and `sha256sums` in `aur/PKGBUILD` and `arch/PKGBUILD`,
-   then regenerate both `.SRCINFO` files with `makepkg --printsrcinfo`.
-4. Update `version` in `nix/default.nix`, then refresh `src.hash` (recursive
-   tree hash) and `cargoHash` (vendor hash), because both change with the
-   source.
-5. Update the same version in the other channel recipes, then rebuild the AUR
-   and Nix packages before publishing.
+1. Bump the crate version, the changelog and the version in every recipe.
+2. Run the full gate locally: `cargo fmt -- --check`, `cargo clippy
+   --all-targets -- -D warnings`, `cargo test --locked`, and `cargo package
+   --locked` with a check that the archive contains no `packaging/` entry.
+3. Commit, tag `vX.Y.Z`, and push the tag. The release workflow builds every
+   artefact and creates the GitHub release with them attached.
+4. Publish to crates.io from the tagged tree.
+5. In a follow-up commit on `main`, download the published `.crate` and set
+   `src.hash` in `nix/default.nix`, refresh `cargoHash`, and update the tag
+   tarball checksum in `aur/PKGBUILD`, `arch/PKGBUILD` and `fedora/sources`.
+   Regenerate both `.SRCINFO` files with `makepkg --printsrcinfo`.
+6. Push `main` and confirm the recipe checks and the release dry run are green.
+   Install the published crate once from a clean `CARGO_HOME`.

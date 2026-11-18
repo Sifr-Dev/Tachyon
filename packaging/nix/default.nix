@@ -1,21 +1,22 @@
 {
   lib,
   rustPlatform,
-  fetchFromGitHub,
+  fetchCrate,
   makeWrapper,
   fontconfig,
   versionCheckHook,
 }:
 
 rustPlatform.buildRustPackage (finalAttrs: {
-  pname = "tachyon";
-  version = "0.7.2";
+  pname = "tachyon-fetch";
+  version = "0.7.3";
 
-  src = fetchFromGitHub {
-    owner = "Sifr-Dev";
-    repo = "Tachyon";
-    tag = "v${finalAttrs.version}";
-    hash = "sha256-Wuxfw5q6JeNvCv4y6wH9Mk9BWueOoiekDfeBi3JzErQ=";
+  # The crate archive is the source of truth for the published package. It is
+  # built with Cargo.toml excluding packaging/, so this hash never depends on a
+  # file under packaging/ and a recipe edit cannot invalidate it.
+  src = fetchCrate {
+    inherit (finalAttrs) pname version;
+    hash = "sha256-nWnj6soZi7aLJ3GS+O+vmZRFclEEX67vtAe4v8IXWSY=";
   };
 
   cargoHash = "sha256-xPXckwEt4/wZ0dub4NoUIF2w1MT+v7sYu+6blWBBqRM=";
@@ -32,7 +33,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   doInstallCheck = true;
 
   meta = {
-    description = "Cockpit-grade system fetch with a built-in configurator and distro logos";
+    description = "A cockpit-grade system fetch with a built-in configurator and distro logos";
     homepage = "https://github.com/Sifr-Dev/Tachyon";
     license = lib.licenses.mit;
     mainProgram = "tachyon";

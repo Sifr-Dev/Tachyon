@@ -13,13 +13,15 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   # The crate archive is the source of truth for the published package. It is
   # built with Cargo.toml excluding packaging/, so this hash never depends on a
-  # file under packaging/ and a recipe edit cannot invalidate it.
+  # file under packaging/ and a recipe edit cannot invalidate it. unpack = false
+  # makes fetchCrate hash the .crate tarball itself, not a tree unpacked from it.
   src = fetchCrate {
     inherit (finalAttrs) pname version;
-    hash = "sha256-nWnj6soZi7aLJ3GS+O+vmZRFclEEX67vtAe4v8IXWSY=";
+    unpack = false;
+    hash = "sha256-/j0TfOLwY/zvRkGK2HvOzYHkxampYd/Ub9Dj3GRrOaU=";
   };
 
-  cargoHash = "sha256-xPXckwEt4/wZ0dub4NoUIF2w1MT+v7sYu+6blWBBqRM=";
+  cargoHash = "sha256-ej0YH1H/G4Ea83TE+H55XQl2d/orpML/0ihJva/lK9k=";
 
   nativeBuildInputs = [ makeWrapper ];
 

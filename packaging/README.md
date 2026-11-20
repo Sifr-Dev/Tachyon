@@ -9,7 +9,7 @@ Every recipe builds from the `v0.7.3` tag tarball, never from a branch archive.
 | Item | Value |
 |---|---|
 | Release tarball | `https://github.com/Sifr-Dev/Tachyon/archive/refs/tags/v0.7.3.tar.gz` |
-| SHA256 | `d89de368220a19ad7eed89a28a99c95a682481879c605cc413fc327e6ec67228` |
+| SHA256 | `06382a57343caef95aa10e3658a8d7a6c4d8b81edba9b0282c2f39bae4df71e9` |
 | Archive root | `Tachyon-0.7.3` |
 
 Upstream publishes the crate as `tachyon-fetch`; every recipe here builds a
@@ -83,10 +83,12 @@ nix-build -E 'with import <nixpkgs> {}; callPackage ./packaging/nix/default.nix 
 Values to keep aligned:
 
 - `version = "0.7.3"`.
-- `src` is `fetchCrate` for `tachyon-fetch` 0.7.3. `src.hash` is the SHA256 of
-  the published `.crate` tarball in SRI form. It is not a git tree hash and it
-  does not depend on any file under `packaging/`.
-- `cargoHash` covers the registry crates from `Cargo.lock`.
+- `src` is `fetchCrate` for `tachyon-fetch` 0.7.3 with `unpack = false`, so the
+  fixed-output hash covers the published `.crate` tarball itself:
+  `sha256-/j0TfOLwY/zvRkGK2HvOzYHkxampYd/Ub9Dj3GRrOaU=`. It is not a git tree
+  hash and it does not depend on any file under `packaging/`.
+- `cargoHash = "sha256-ej0YH1H/G4Ea83TE+H55XQl2d/orpML/0ihJva/lK9k="` covers
+  the registry crates from `Cargo.lock`.
 - `versionCheckHook` runs `tachyon --version` against `version` after install.
 
 The expression is built on every push to `main` and pull request, which is the

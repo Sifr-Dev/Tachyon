@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/brand/product.svg" alt="Tachyon" width="64" height="64"></p>
+
 # Tachyon
 
 ```text
@@ -239,15 +241,9 @@ set. Comments and unknown keys survive a configurator save.
 - A stable machine-readable output format.
 - Automated visual regression captures across terminal emulators.
 
+<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="assets/brand/lockup-horizontal-light.svg"><img src="assets/brand/lockup-horizontal-dark.svg" alt="Sifr" width="240"></picture><br><sub><a href="https://sifr.is-a.dev/p/tachyon/">Tachyon</a> · part of <a href="https://sifr.is-a.dev">Sifr</a></sub></p>
+
 ## License
 
 MIT; see [LICENSE](LICENSE). Bundled ASCII art carries its own notice in
 `logos/LICENSE-fastfetch`.
-
----
-
-<p align="center">
-  <img src="assets/mark.svg" alt="Sifr" width="28">
-  <br>
-  <strong>English</strong> | <a href="README.ar.md">العربية</a>
-</p>

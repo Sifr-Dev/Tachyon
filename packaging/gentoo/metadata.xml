@@ -6,6 +6,6 @@
     <name>Mohamed Salahy</name>
   </maintainer>
   <upstream>
-    <remote-id type="github">Sifr-Dev/tachyon-fetch</remote-id>
+    <remote-id type="github">Sifr-Dev/Tachyon</remote-id>
   </upstream>
 </pkgmetadata>

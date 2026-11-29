@@ -3,12 +3,9 @@
 **A cockpit-grade system fetch. One process, one pass, no shell-outs.**
 
 [![Rust](https://img.shields.io/badge/RUST-2021-ffb86b?style=for-the-badge&logo=rust&logoColor=0b0d10&labelColor=1b1f27)](https://www.rust-lang.org/)
-[![CI](https://github.com/Sifr-Dev/tachyon-fetch/actions/workflows/ci.yml/badge.svg)](https://github.com/Sifr-Dev/tachyon-fetch/actions/workflows/ci.yml)
+[![CI](https://github.com/Sifr-Dev/Tachyon/actions/workflows/ci.yml/badge.svg)](https://github.com/Sifr-Dev/Tachyon/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/LICENSE-MIT-2ea043?style=for-the-badge&labelColor=1b1f27)](LICENSE)
 [![Platform](https://img.shields.io/badge/LINUX-x86__64-58a6ff?style=for-the-badge&logo=linux&logoColor=0b0d10&labelColor=1b1f27)](#limitations)
-
-> The GitHub repository and crate remain `tachyon-fetch`; the installed command
-> is `tachyon`.
 
 ## What it is
 
@@ -56,8 +53,8 @@ exits. Nothing is shelled out to `uname`, `df`, `ip`, `systemctl` or
 Requirements: a recent stable Rust toolchain (MSRV 1.88) and a Linux host.
 
 ```sh
-git clone https://github.com/Sifr-Dev/tachyon-fetch.git
-cd tachyon-fetch
+git clone https://github.com/Sifr-Dev/Tachyon.git
+cd Tachyon
 cargo build --release
 install -Dm755 target/release/tachyon ~/.local/bin/tachyon
 
@@ -69,7 +66,7 @@ tachyon --tui                       # configurator
 Or from the source tree:
 
 ```sh
-cargo install --git https://github.com/Sifr-Dev/tachyon-fetch --locked
+cargo install --git https://github.com/Sifr-Dev/Tachyon --locked
 ```
 
 On Nix:
@@ -84,12 +81,13 @@ with fontconfig.
 
 ## Verification
 
-Executed on 2026-11-28 on Linux x86-64 with Rust 1.100.0:
+Executed on 2026-11-29 on Linux x86-64 with Rust 1.100.0:
 
 ```sh
 cargo fmt -- --check
 cargo clippy --all-targets -- -D warnings
 cargo test --locked
+cargo build --release --locked
 ```
 
 Observed: formatting and Clippy pass with warnings denied; **76 tests pass, 0
@@ -119,8 +117,8 @@ external helpers.
 ## Configuration
 
 `~/.config/tachyon/fetch.conf`, or the paths selected by
-`TACHYON_FETCH_CONFIG`, `TACHYON_FETCH_PALETTES`, `TACHYON_FETCH_QUOTES`,
-`TACHYON_FETCH_STATE`, `TACHYON_FETCH_LOGO` and `TACHYON_FETCH_ALBUMS`.
+`TACHYON_CONFIG`, `TACHYON_PALETTES`, `TACHYON_QUOTES`, `TACHYON_STATE`,
+`TACHYON_ROTATION`, `TACHYON_LOGO` and `TACHYON_ALBUMS`.
 
 ```ini
 enabled = os,host,kernel,uptime,session,cpu,memory,swap,disk_root,gpu_util,gpu_vram

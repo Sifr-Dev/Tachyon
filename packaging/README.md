@@ -9,12 +9,13 @@ Every recipe builds from the `v0.7.2` tag tarball, never from a branch archive.
 | Item | Value |
 |---|---|
 | Release tarball | `https://github.com/Sifr-Dev/Tachyon/archive/refs/tags/v0.7.2.tar.gz` |
-| SHA256 | `16640b0a4f31a5181b86444596d69af78d87d9593aab5f7c6f8c0fc5ab718868` |
+| SHA256 | `d89de368220a19ad7eed89a28a99c95a682481879c605cc413fc327e6ec67228` |
 | Archive root | `Tachyon-0.7.2` |
 
 The tag tarball is the source for every distribution recipe, and the crate on
-crates.io is published from the same tag. The package and binary in the
-recipes are named `tachyon`; the repository keeps the capitalised name.
+crates.io is published from the same tag. Upstream publishes the crate as
+`tachyon-fetch`; every recipe here builds a package named `tachyon` and
+installs a binary named `tachyon`. The repository keeps the capitalised name.
 
 ## AUR
 
@@ -34,6 +35,12 @@ makepkg -si                         # build and install
 without needing `makepkg`, then runs `makepkg --printsrcinfo` and requires a
 byte-for-byte match. Pass `--require-makepkg` in CI so a missing `makepkg` is a
 failure instead of a skipped check.
+
+`arch/` is the copy CI builds in a clean container: it pins `x86_64` only and
+forces the stable Rust toolchain. Keep it in step with `aur/`.
+
+The 0.7.2 recipe was built with `makepkg` 7.1.0: the source checksum verified,
+the release build succeeded and the 76 tests in `check()` passed.
 
 The recipe installs `/usr/bin/tachyon` and runs the test suite in `check()`.
 `depends` are `gcc-libs` and `fontconfig`; the glyph and font pickers call
@@ -62,14 +69,15 @@ Values to keep aligned:
 
 - `version = "0.7.2"`.
 - `src.hash` is the recursive Nix hash of the unpacked tag tree:
-  `sha256-ZcjI+xsaVa1chF40FGxW4N+L46w4u4ClI2BDcQvGqNo=`. It is not the SHA256
+  `sha256-Wuxfw5q6JeNvCv4y6wH9Mk9BWueOoiekDfeBi3JzErQ=`. It is not the SHA256
   of the `.tar.gz`.
-- `cargoHash = "sha256-pkSuVtVWv/LELCSzF/CEFZwvFCXnunVhfS8Usp4dAP8="` covers the
+- `cargoHash = "sha256-xPXckwEt4/wZ0dub4NoUIF2w1MT+v7sYu+6blWBBqRM="` covers the
   registry crates from `Cargo.lock`.
 - `versionCheckHook` runs `tachyon --version` against `version` after install.
 
-The expression was built with Nix 2.36.0 against `nixos-unstable` (Rust 1.99.1)
-on 2026-12-02: cargo checks, the full test suite and the install check passed.
+The 0.7.2 expression was built with Nix 2.36.0 against `nixos-unstable` (Rust
+1.99.1) on 2026-12-02: the fetch, the vendored crates, the build and the
+`versionCheckHook` install check passed with `tachyon 0.7.2`.
 A `nixpkgs` pull request still needs a `maintainers/maintainer-list.nix` entry
 referenced from `meta.maintainers`.
 
@@ -84,8 +92,8 @@ recipe on a release.
 
 1. Tag `vX.Y.Z` and publish the GitHub release.
 2. Run `sha256sum` on the tag tarball.
-3. Update `pkgver` and `sha256sums` in `aur/PKGBUILD`, then regenerate
-   `aur/.SRCINFO` with `makepkg --printsrcinfo`.
+3. Update `pkgver` and `sha256sums` in `aur/PKGBUILD` and `arch/PKGBUILD`,
+   then regenerate both `.SRCINFO` files with `makepkg --printsrcinfo`.
 4. Update `version` in `nix/default.nix`, then refresh `src.hash` (recursive
    tree hash) and `cargoHash` (vendor hash), because both change with the
    source.

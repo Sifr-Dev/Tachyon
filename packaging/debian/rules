@@ -1,12 +1,8 @@
 #!/usr/bin/make -f
 
-# Debian builds must not reach the network, and the crate has 206 registry
-# dependencies. Vendor them before building:
-#
-#   cargo vendor --locked debian/cargo_home/vendor > debian/cargo_home/config.toml
-#
-# The command writes the source replacement that Cargo reads from
-# debian/cargo_home/config.toml. The build then runs fully offline.
+# The crate has 206 registry dependencies and the compile itself runs
+# offline. debian/rules clean runs before this target, so the vendored tree is
+# created here where dh_clean cannot remove its Cargo.toml.orig files.
 export CARGO_HOME = $(CURDIR)/debian/cargo_home
 export CARGO_NET_OFFLINE = true
 
@@ -14,6 +10,8 @@ export CARGO_NET_OFFLINE = true
 	dh $@
 
 override_dh_auto_build:
+	mkdir -p debian/cargo_home
+	CARGO_NET_OFFLINE=false cargo vendor --locked "$(CURDIR)/vendor" > debian/cargo_home/config.toml
 	cargo build --release --locked --offline
 
 override_dh_auto_test:

@@ -233,7 +233,7 @@ MIT; see [LICENSE](LICENSE). Bundled ASCII art carries its own notice in
 ---
 
 <p align="center">
-  <img src="assets/negative-mark.svg" alt="Negative" width="28">
+  <img src="assets/mark.svg" alt="Sifr" width="28">
   <br>
   Part of the <strong>Negative</strong> portfolio.
   <br>

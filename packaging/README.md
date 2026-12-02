@@ -12,9 +12,9 @@ Every recipe builds from the `v0.7.1` tag tarball, never from a branch archive.
 | SHA256 | `16640b0a4f31a5181b86444596d69af78d87d9593aab5f7c6f8c0fc5ab718868` |
 | Archive root | `Tachyon-0.7.1` |
 
-The tag tarball is the source because crates.io does not serve a
-`tachyon-fetch` crate. The package and binary are named `tachyon`; the
-repository keeps the capitalised name.
+The tag tarball is the source for every distribution recipe, and the crate on
+crates.io is published from the same tag. The package and binary in the
+recipes are named `tachyon`; the repository keeps the capitalised name.
 
 ## AUR
 

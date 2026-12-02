@@ -14,22 +14,20 @@
 
 <p dir="rtl" align="right"><strong>أداة لعرض حالة النظام بمستوى لوحة القيادة: عملية واحدة، وتمريرة واحدة، ودون استدعاء أي أوامر خارجية.</strong></p>
 
-<p align="center">
-  <img src="assets/mark.svg" alt="Sifr" width="36">
-</p>
-
 [![Rust](https://img.shields.io/badge/RUST-2021-ffb86b?style=for-the-badge&logo=rust&logoColor=0b0d10&labelColor=1b1f27)](https://www.rust-lang.org/)
 [![CI](https://github.com/Sifr-Dev/Tachyon/actions/workflows/ci.yml/badge.svg)](https://github.com/Sifr-Dev/Tachyon/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/LICENSE-MIT-2ea043?style=for-the-badge&labelColor=1b1f27)](LICENSE)
-[![Platform](https://img.shields.io/badge/LINUX-x86__64-58a6ff?style=for-the-badge&logo=linux&logoColor=0b0d10&labelColor=1b1f27)](#الحدود-المعروفة)
+[![Platform](https://img.shields.io/badge/LINUX-x86__64-58a6ff?style=for-the-badge&logo=linux&logoColor=0b0d10&labelColor=1b1f27)](#ما-لا-يفعله)
 
 ## ما هو Tachyon
 
 يقرأ Tachyon حالة الجهاز مباشرةً من `/proc` و`/sys` وجداول DMI وhwmon، ولا يفتح NVML إلا عندما يكون موجودًا. يركّب إطارًا واحدًا ثم يخرج. لا يستدعي `uname` أو `df` أو `ip` أو `systemctl` أو `nvidia-smi`، ولا توجد ملفات مساعدة أو خوادم خلفية أو ذاكرات وسيطة أو اتصالات شبكية.
 
-## شغّله
+الأداة لمن يريد حالة الجهاز على شاشة واحدة داخل الطرفية، دون بيئة تشغيل يثبّتها ودون خدمة يبقيها تعمل.
 
-في طرفية بعرض 74 عمودًا:
+## الإطار
+
+المخرجات التالية لقطة حقيقية، نُفِّذت في طرفية بعرض 74 عمودًا:
 
 ```console
 $ tachyon --demo --static --no-logo --plain --layout stack
@@ -69,6 +67,53 @@ pilot@tuf-a15
   -Rachel Carson
 ```
 
+## التثبيت
+
+من crates.io:
+
+```sh
+cargo install tachyon-fetch
+```
+
+اسم الحزمة `tachyon-fetch`، والملف التنفيذي المثبّت هو `tachyon`. يحتاج Tachyon إلى Linux وإلى Rust 1.88 أو أحدث.
+
+من المصدر:
+
+```sh
+git clone https://github.com/Sifr-Dev/Tachyon.git
+cd Tachyon
+cargo build --release
+install -Dm755 target/release/tachyon ~/.local/bin/tachyon
+```
+
+أو اترك Cargo يبنيه مباشرةً من المستودع:
+
+```sh
+cargo install --git https://github.com/Sifr-Dev/Tachyon --locked
+```
+
+على Nix:
+
+```sh
+nix-build
+./result/bin/tachyon
+```
+
+يبني `default.nix` من نسخة الشجرة باستخدام `Cargo.lock`، ويغلّف الملف التنفيذي بـ fontconfig.
+
+توجد وصفات بناء في `packaging/` لـ AUR وDebian وFedora وGentoo وNix وopenSUSE، لكنها لم تُرسل أو تُقبل من أي توزيعة بعد؛ راجع [packaging/README.md](packaging/README.md) لحالة كل قناة والقيود المعروفة.
+
+## ما لا يفعله
+
+- ليس مراقبًا مستمرًا. كل تشغيل يرسم لقطة واحدة لجهاز واحد.
+- لا يقرأ حالة الشبكة أبعد من جدول الوصلات المحلي، ولا يجري أي اتصال شبكي. لا توجد مقاييس بعيدة أو عنقودية أو لخدمات خارجية.
+- لا يستدعي أدوات النظام. تأتي استعمالات GPU وVRAM والحرارة من NVML عند وجود المشغّل؛ وبدونه تكون هذه الحقول غائبة لا مقدّرة.
+- لا يعمل على macOS أو Windows. طبقة الجمع تعتمد على `/proc` و`/sys` وDMI وhwmon.
+- لا يصدر صيغة مستقرة قابلة للقراءة آليًا. سطح الخيارات موثّق أدناه، والإطار نصّ للبشر.
+- لا يبقي خادمًا خلفيًا ولا ذاكرة وسيطة. لا يكتب ملفًا إلا عندما يحفظ المُهيّئ إعدادًا أو يتقدّم التدوير.
+- لا يرسم صور kitty في طرفية لا تنفّذ بروتوكول kitty الرسومي. الشعارات النصية تستخدم برايل وتعمل دون بروتوكول صور.
+- لوحة العدادات ما زالت قيد الصقل؛ طبقة الجمع هي الجزء المستقر.
+
 ## الإمكانات الحالية
 
 - **25 وحدة قابلة للتفعيل أو التعطيل بشكل مستقل** تغطي النظام والحوسبة والتخزين والشبكة والعمليات والطاقة. الدليل: `src/main.rs` و`src/config.rs` والاختبار `tests/cli.rs::config_enabled_list_filters_modules`.
@@ -82,46 +127,6 @@ pilot@tuf-a15
 - **استيراد الصور داخل الملف التنفيذي** (JPEG/PNG إلى PNG) دون ImageMagick. الدليل: `tests/cli.rs::convert_photo_resizes_and_writes_png` و`tachyon --convert in.jpg out.png`.
 - **لا يُكتب أي إعداد إلا عند حفظه من المُهيّئ.** الدليل: `src/config.rs`؛ مسارات العرض لا تستدعي مسار الحفظ.
 
-## التثبيت
-
-المتطلبات: سلسلة أدوات Rust مستقرة حديثة (الحد الأدنى 1.88) ونظام Linux.
-
-### من المصدر
-
-```sh
-git clone https://github.com/Sifr-Dev/Tachyon.git
-cd Tachyon
-cargo build --release
-install -Dm755 target/release/tachyon ~/.local/bin/tachyon
-```
-
-### التثبيت من crates.io
-
-```sh
-cargo install tachyon-fetch
-```
-
-اسم الحزمة `tachyon-fetch`، والملف التنفيذي المثبّت هو `tachyon`.
-
-### التثبيت المباشر عبر Cargo
-
-```sh
-cargo install --git https://github.com/Sifr-Dev/Tachyon --locked
-```
-
-### على Nix
-
-```sh
-nix-build
-./result/bin/tachyon
-```
-
-يبني `default.nix` من نسخة الشجرة باستخدام `Cargo.lock`، ويغلّف الملف التنفيذي بـ fontconfig.
-
-### حزم التوزيعات
-
-توجد وصفات بناء في `packaging/` لـ Arch وDebian وFedora وGentoo وnixpkgs وopenSUSE، لكنها لم تُرسل أو تُقبل من أي توزيعة بعد؛ راجع [packaging/README.md](packaging/README.md) لحالة كل قناة والقيود المعروفة.
-
 ## البدء السريع
 
 ```sh
@@ -129,6 +134,8 @@ tachyon
 tachyon --demo --static --no-logo   # synthetic values, no host reads
 tachyon --tui                       # configurator
 ```
+
+يعرض `tachyon --help` سطح الخيارات كاملًا.
 
 ## الاستخدام
 
@@ -162,7 +169,7 @@ tachyon [options]
 
 ## التحقق
 
-نُفّذت الأوامر التالية في 2026-11-29 على Linux x86-64 مع Rust 1.100.0:
+نُفّذت الأوامر التالية في 2026-12-02 على Linux x86-64 مع Rust 1.100.0:
 
 ```sh
 cargo fmt -- --check
@@ -184,7 +191,7 @@ src/rotate.rs    مؤشرات تدوير الأعمال الفنية ولوحا�
 src/tui/         المُهيّئ: الإدخال والعرض والرسم
 tests/cli.rs     اختبارات على مستوى العملية للواجهة النصية والعرض الحتمي
 logos/           فنون ASCII وتوثيق صيغتها
-packaging/arch   وصفة حزمة Arch التي تُجرَّب في CI
+packaging/       وصفات التوزيعات: AUR وDebian وFedora وGentoo وNix وopenSUSE
 ```
 
 يمرّ التنفيذ بمراحل متتابعة: تحليل الوسائط، تحميل `fetch.conf`، حلّ السمة والتدوير، جمع البيانات من مصادرها، ثم تركيب الإطار في الذاكرة وكتابته إلى المخرج القياسي. لا تُكتب ملفات الحالة إلا عندما يقتضي التدوير ذلك.
@@ -284,16 +291,6 @@ name	variant	bg	fg	dim	accent	accent2	ok	warn	error	layout	motion
 - **رمز خروج 2**: وسيط غير معروف أو قيمة ناقصة أو بذرة غير صالحة. راجع `tachyon --help`.
 - **لا توجد مقاييس شبكة بعيدة**: الأداة لا تتصل بالشبكة بالتصميم، فلا توجد بيانات عن العناقيد أو الخدمات الخارجية.
 
-## الحدود المعروفة
-
-- Linux فقط؛ طبقة الجمع تعتمد على `/proc` و`/sys` وDMI وhwmon.
-- NVML اختياري. بدونه تكون استعمالات GPU وVRAM والحرارة غائبة لا مقدّرة.
-- تُعرض مجموعة واحدة من القيم في كل تشغيل؛ هذا لقطة وليس مراقبًا مستمرًا.
-- صور بروتوكول kitty تتطلب طرفية تنفّذ ذلك البروتوكول. الشعارات النصية تستخدم برايل وتعمل دون بروتوكول صور.
-- مُحوِّل الشعارات النصية يتخطى مجموعات TTC؛ متصفح الرموز يظل يقرأ خرائط محارفها.
-- لا اتصال شبكي بالتصميم، وبالتالي لا مقاييس بعيدة أو عنقودية.
-- لوحة العدادات ما زالت قيد الصقل؛ طبقة الجمع هي الجزء المستقر.
-
 ## خارطة الطريق (غير مُنفَّذة)
 
 - خلفيات إضافية لمنصات أخرى.
@@ -316,7 +313,5 @@ MIT؛ راجع [LICENSE](LICENSE). فنون ASCII المضمّنة تحمل إش
 ---
 
 <p dir="rtl" align="right">
-  جزء من محفظة <strong>Negative</strong>.
-  <br>
   <a href="README.md">English</a> | <strong>العربية</strong>
 </p>

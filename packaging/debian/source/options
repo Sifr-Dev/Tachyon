@@ -1,4 +1,1 @@
-# Exclude build artefacts from the source package.
-target
-result
-.git
+extend-diff-ignore = "^(target|result|\.git)/"

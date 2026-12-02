@@ -2,6 +2,8 @@
   <a href="README.md">English</a> | <strong>العربية</strong>
 </p>
 
+<p align="center"><img src="assets/brand/product.svg" alt="Tachyon" width="64" height="64"></p>
+
 # Tachyon
 
 ```text
@@ -297,6 +299,8 @@ name	variant	bg	fg	dim	accent	accent2	ok	warn	error	layout	motion
 - أخذ عينات تاريخية أو عرض اتجاهات.
 - صيغة مخرجات مستقرة قابلة للقراءة آليًا.
 - التقاط انحدارات بصرية آليًا عبر محاكيات طرفية متعددة.
+
+<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="assets/brand/lockup-horizontal-light.svg"><img src="assets/brand/lockup-horizontal-dark.svg" alt="Sifr" width="240"></picture><br><sub><a href="https://sifr.is-a.dev/p/tachyon/">Tachyon</a> · part of <a href="https://sifr.is-a.dev">Sifr</a></sub></p>
 
 ## الترخيص
 

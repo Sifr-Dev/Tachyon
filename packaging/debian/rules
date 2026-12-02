@@ -4,7 +4,7 @@
 # dependencies. Vendor them before building:
 #
 #   mkdir -p debian/cargo_home
-#   cargo vendor --locked "$PWD/debian/vendor" > debian/cargo_home/config.toml
+#   cargo vendor --locked "$PWD/vendor" > debian/cargo_home/config.toml
 #
 # The command writes the source replacement that Cargo reads from
 # debian/cargo_home/config.toml. The build then runs fully offline.

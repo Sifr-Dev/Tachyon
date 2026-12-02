@@ -4,6 +4,14 @@
 
 # Tachyon
 
+```text
+█████  ███   ████ █   █ █   █  ███  █   █
+  █   █   █ █     █   █ █   █ █   █ ██  █
+  █   █████ █     █████  ███  █   █ █ █ █
+  █   █   █ █     █   █   █   █   █ █  ██
+  █   █   █  ████ █   █   █    ███  █   █
+```
+
 <p dir="rtl" align="right"><strong>أداة لعرض حالة النظام بمستوى لوحة القيادة: عملية واحدة، وتمريرة واحدة، ودون استدعاء أي أوامر خارجية.</strong></p>
 
 <p align="center">
@@ -18,6 +26,48 @@
 ## ما هو Tachyon
 
 يقرأ Tachyon حالة الجهاز مباشرةً من `/proc` و`/sys` وجداول DMI وhwmon، ولا يفتح NVML إلا عندما يكون موجودًا. يركّب إطارًا واحدًا ثم يخرج. لا يستدعي `uname` أو `df` أو `ip` أو `systemctl` أو `nvidia-smi`، ولا توجد ملفات مساعدة أو خوادم خلفية أو ذاكرات وسيطة أو اتصالات شبكية.
+
+## شغّله
+
+في طرفية بعرض 74 عمودًا:
+
+```console
+$ tachyon --demo --static --no-logo --plain --layout stack
+TACHYON // FLIGHT DECK · SIM                              SOLITUDE · DARK
+pilot@tuf-a15
+─────────────────────────────────────────────────────────────────────────
+▸ SYSTEM ────────────────────────────────────────────────────────────────
+◈ OS          NixOS 26.11 (x86_64)
+▲ Host        ASUS TUF Gaming A15
+◆ Kernel      6.16.0
+◷ Uptime      2h 41m
+◇ Session     wayland
+❯ Shell       fish 4.0.1
+▤ Terminal    kitty
+▦ Compositor  Umbriel (Wayland)
+∿ Load        0.42 0.51 0.47
+◆ CORE ──────────────────────────────────────────────────────────────────
+▣ CPU        AMD Ryzen 7 (16)
+▧ GPU        NVIDIA GeForce RTX 4060 Laptop GPU
+◭ GPU util   37%
+▥ VRAM       3.2 / 8.0 GiB (40%)
+● Memory     4.6 / 15.0 GiB (31%)
+⇄ Swap       0.0 / 8.0 GiB (0%)
+▩ Disk (/)   214 GiB / 1.0 TiB (21%)
+◰ Media      612 GiB / 1.4 TiB (43%)
+◱ Code       18 GiB / 256 GiB (7%)
+⊙ IP         10.0.0.42
+⇉ Link       wlan0 · 866 Mb/s
+≡ Processes  412
+◆ POWER ─────────────────────────────────────────────────────────────────
+▮ Battery         87% [Charging]
+♡ Battery health  96%
+△ CPU temp        58 °C
+▽ GPU temp        52 °C
+
+“Nature has introduced great variety into the landscape, but man has dis…
+  -Rachel Carson
+```
 
 ## الإمكانات الحالية
 

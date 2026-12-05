@@ -10,14 +10,14 @@
 
 | المعرّف | المصدر في النظام | ملاحظات |
 |---|---|---|
-| `os` | `/etc/os-release` | يقرأ `PRETTY_NAME` أو `NAME`؛ ويسقط إلى `Linux` |
-| `host` | `/sys/class/dmi/id/product_name` | يسقط إلى اسم المضيف |
+| `os` | `/etc/os-release` | يقرأ `PRETTY_NAME` أو `NAME`؛ ويرجع إلى `Linux` |
+| `host` | `/sys/class/dmi/id/product_name` | يرجع إلى اسم المضيف |
 | `kernel` | `/proc/sys/kernel/osrelease` | - |
 | `uptime` | `/proc/uptime` | يُنسَّق إلى أيام/ساعات/دقائق |
-| `session` | `XDG_SESSION_TYPE` | يسقط إلى `tty` |
+| `session` | `XDG_SESSION_TYPE` | يرجع إلى `tty` |
 | `shell` | `SHELL` | يُعرض اسم الملف فقط |
-| `terminal` | `KITTY_WINDOW_ID` ثم `TERM_PROGRAM` ثم `TERM` | يسقط إلى `tty` |
-| `compositor` | `XDG_CURRENT_DESKTOP` ثم `WAYLAND_DISPLAY` | يسقط إلى `tty` |
+| `terminal` | `KITTY_WINDOW_ID` ثم `TERM_PROGRAM` ثم `TERM` | يرجع إلى `tty` |
+| `compositor` | `XDG_CURRENT_DESKTOP` ثم `WAYLAND_DISPLAY` | يرجع إلى `tty` |
 | `load` | `/proc/loadavg` | متوسطات 1 و5 و15 دقيقة |
 | `cpu` | `/proc/cpuinfo` | اسم المعالج وعدد الأنوية |
 | `gpu` | `/proc/driver/nvidia/gpus/*/information` | اسم كرت NVIDIA إن وُجد |

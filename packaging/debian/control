@@ -1,7 +1,7 @@
 Source: tachyon
 Section: utils
 Priority: optional
-Maintainer: Mohamed Salahy <264395179+mohamedsalahi@users.noreply.github.com>
+Maintainer: Mohamed Salahy <salahy@tutanota.com>
 Build-Depends: debhelper-compat (= 13),
                cargo,
                rustc (>= 1.88)

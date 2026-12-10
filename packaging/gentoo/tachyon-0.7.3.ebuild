@@ -95,7 +95,7 @@ instability-0.3.14
 itertools-0.14.0
 itoa-1.0.18
 js-sys-0.3.106
-kasuari-0.4.12
+kasuari-0.4.13
 lab-0.11.0
 lazy_static-1.5.1
 libc-0.2.190
@@ -228,4 +228,5 @@ windows-sys-0.61.2
 wit-bindgen-0.57.1
 zlib-rs-0.6.8
 zune-core-0.5.3
-zune-jpeg-0.5.15"
+zune-jpeg-0.5.15
+"

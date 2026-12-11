@@ -22,7 +22,7 @@ Summary:        Cockpit-grade system fetch with a built-in configurator
 License:        MIT
 Group:          System/Console
 URL:            https://github.com/Sifr-Dev/Tachyon
-Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
+Source0:        %{url}/releases/download/v%{version}/Tachyon-v%{version}.tar.gz#/%{name}-%{version}.tar.gz
 Source1:        vendor.tar.zst
 BuildRequires:  cargo-packaging
 Requires:       fontconfig

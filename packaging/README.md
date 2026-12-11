@@ -8,8 +8,8 @@ Every recipe builds from the `v0.7.3` tag tarball, never from a branch archive.
 
 | Item | Value |
 |---|---|
-| Release tarball | `https://github.com/Sifr-Dev/Tachyon/archive/refs/tags/v0.7.3.tar.gz` |
-| SHA256 | `06382a57343caef95aa10e3658a8d7a6c4d8b81edba9b0282c2f39bae4df71e9` |
+| Release tarball | `https://github.com/Sifr-Dev/Tachyon/releases/download/v0.7.3/Tachyon-v0.7.3.tar.gz` |
+| SHA256 | `25f5468862f7cdaaae8b3bb838114f542b212297736a1730d4d74985e623f8ff` |
 | Archive root | `Tachyon-0.7.3` |
 
 Upstream publishes the crate as `tachyon-fetch`; every recipe here builds a

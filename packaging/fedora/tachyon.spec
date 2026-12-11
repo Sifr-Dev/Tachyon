@@ -4,7 +4,7 @@ Release:        1%{?dist}
 Summary:        Cockpit-grade system fetch with a configurator and distro logos
 License:        MIT
 URL:            https://github.com/Sifr-Dev/Tachyon
-Source0:        %{url}/releases/download/v%{version}/Tachyon-v%{version}.tar.gz#/%{name}-%{version}.tar.gz
+Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
 Patch0:         cargo-rpm-profile.patch
 BuildRequires:  rust-packaging
 BuildRequires:  gcc

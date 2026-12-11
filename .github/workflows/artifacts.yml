@@ -32,16 +32,10 @@ jobs:
           cp logos/LICENSE-fastfetch "dist/${NAME}/"
           tar -C dist -czf "${NAME}.tar.gz" "${NAME}"
       - name: makepkg
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION="${{ steps.version.outputs.value }}"
           useradd -m builder
           echo 'builder ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/builder
           cp -r packaging/arch /tmp/archpkg
-          curl -L --fail -H "Authorization: Bearer ${GH_TOKEN}" \
-            -o "/tmp/archpkg/tachyon-${VERSION}.tar.gz" \
-            "https://github.com/Sifr-Dev/Tachyon/releases/download/v${VERSION}/Tachyon-v${VERSION}.tar.gz"
           chown -R builder:builder /tmp/archpkg
           cd /tmp/archpkg
           sudo -u builder updpkgsums
@@ -76,13 +70,11 @@ jobs:
           cp logos/LICENSE-fastfetch "dist/${NAME}/"
           tar -C dist -czf "${NAME}.tar.gz" "${NAME}"
       - name: rpmbuild
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           VERSION="${{ steps.version.outputs.value }}"
           mkdir -p /tmp/rpmbuild/SOURCES /tmp/rpmbuild/SPECS
-          curl -L --fail -H "Authorization: Bearer ${GH_TOKEN}" -o "/tmp/rpmbuild/SOURCES/tachyon-${VERSION}.tar.gz" \
-            "https://github.com/Sifr-Dev/Tachyon/releases/download/v${VERSION}/Tachyon-v${VERSION}.tar.gz"
+          curl -L --fail -o "/tmp/rpmbuild/SOURCES/tachyon-${VERSION}.tar.gz" \
+            "https://github.com/Sifr-Dev/Tachyon/archive/refs/tags/v${VERSION}.tar.gz"
           cp packaging/fedora/tachyon.spec /tmp/rpmbuild/SPECS/
           cp packaging/fedora/*.patch /tmp/rpmbuild/SOURCES/
           rpmbuild -ba --nodeps \

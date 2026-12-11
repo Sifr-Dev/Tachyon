@@ -8,8 +8,8 @@ url='https://github.com/Sifr-Dev/Tachyon'
 license=('MIT')
 depends=('gcc-libs' 'fontconfig')
 makedepends=('cargo' 'rust')
-source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('06382a57343caef95aa10e3658a8d7a6c4d8b81edba9b0282c2f39bae4df71e9')
+source=("$pkgname-$pkgver.tar.gz::$url/releases/download/v$pkgver/Tachyon-v$pkgver.tar.gz")
+sha256sums=('25f5468862f7cdaaae8b3bb838114f542b212297736a1730d4d74985e623f8ff')
 
 prepare() {
   # GitHub names the archive root after the repository, which is "Tachyon",

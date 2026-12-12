@@ -1,13 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" fill="#020307"/><path d="M64 0H0V64H64V0Z" fill="#E8EDE9"/><g transform="translate(32 32) scale(0.9705) translate(-32 -32)">
-<g clip-path="url(#clip0_6_5799)">
-
-
-<path d="M5.33334 32L24 6.66663H40L21.3333 32L40 57.3333H24L5.33334 32Z" fill="#020307"/>
-<path d="M29.3333 32L45.3333 12H56L40 32L56 52H45.3333L29.3333 32Z" fill="#020307"/>
-</g>
-<defs>
-<clipPath id="clip0_6_5799">
-<rect width="64" height="64" fill="white"/>
-</clipPath>
-</defs>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512" role="img" aria-label="tachyon emblem"><rect x="2" y="2" width="96" height="96" rx="2" fill="#FFFFFF" stroke="#11131A" stroke-width="4"/><polygon points="18,24 54,50 18,76 30,50" fill="#0D0F17"/><polygon points="46,24 84,50 46,76 58,50" fill="#F59E0B"/><circle cx="82" cy="50" r="6" fill="#DC3522"/></svg>

@@ -109,25 +109,6 @@ nix-build
 `default.nix` builds from the checkout with `Cargo.lock` and wraps the binary
 with fontconfig.
 
-## What it does not do
-
-- It is not a monitor. Each invocation renders one snapshot of one host.
-- It does not read any network state beyond the local link table, and it never
-  makes a network call. There are no remote, cluster or service metrics.
-- It does not shell out to system tools. GPU utilisation, VRAM and temperature
-  come from NVML when the driver is present; without NVML those fields are
-  absent rather than estimated.
-- It does not run on macOS or Windows. The collection layer depends on
-  `/proc`, `/sys`, DMI and hwmon.
-- It does not emit a stable machine-readable format. The flag surface is
-  documented below; the frame is text for humans.
-- It does not keep a daemon or a cache. It writes a file only when the
-  configurator saves one or rotation advances.
-- It does not draw kitty images in terminals that lack the kitty graphics
-  protocol. Text logos use braille and work without an image protocol.
-- The instrument panel is still being refined; the collection layer is the
-  stable part.
-
 ## Current capabilities
 
 - **25 individually toggleable modules** across system, compute, storage,

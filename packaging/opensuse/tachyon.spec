@@ -1,7 +1,7 @@
 #
 # spec file for package tachyon
 #
-# Copyright (c) 2026 Mohamed Salahy
+# Copyright (c) 2026 Mohamed Abdullah Salahi
 #
 # All modifications and additions to the file contributed by third parties
 # remain the property of their copyright owners, unless otherwise agreed

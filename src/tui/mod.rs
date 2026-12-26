@@ -851,10 +851,10 @@ impl<'a> App<'a> {
             PickerKind::NoteMode => (
                 "note mode".to_string(),
                 [
-                    ("quote", "quote — pool line, author under"),
-                    ("text", "text — your own line"),
-                    ("emoticon", "emoticon — text face"),
-                    ("off", "off — nothing"),
+                    ("quote", "quote - pool line, author under"),
+                    ("text", "text - your own line"),
+                    ("emoticon", "emoticon - text face"),
+                    ("off", "off - nothing"),
                 ]
                 .into_iter()
                 .map(|(value, label)| PickerItem {
@@ -874,7 +874,7 @@ impl<'a> App<'a> {
                     })
                     .collect();
                 items.push(PickerItem {
-                    label: "— custom —".to_string(),
+                    label: " - custom - ".to_string(),
                     value: "@custom".to_string(),
                     checked: false,
                 });
@@ -888,7 +888,7 @@ impl<'a> App<'a> {
                         checked: false,
                     },
                     PickerItem {
-                        label: "— custom —".to_string(),
+                        label: " - custom - ".to_string(),
                         value: "@custom".to_string(),
                         checked: false,
                     },
@@ -922,7 +922,7 @@ impl<'a> App<'a> {
             self.status = match kind {
                 PickerKind::Font => "no fonts found (fontconfig missing?)".to_string(),
                 PickerKind::Album => {
-                    "no albums yet — press a on Artwork to add a photo".to_string()
+                    "no albums yet - press a on Artwork to add a photo".to_string()
                 }
                 PickerKind::Photo => "album has no images".to_string(),
                 _ => "nothing to choose".to_string(),
@@ -1594,7 +1594,7 @@ mod tests {
         assert_eq!(app.cfg.note_mode(), "off");
         assert!(app.note.text.is_empty());
         app.cfg.note_mode = Some("quote".to_string());
-        app.cfg.quote = Some("“Pinned.” — Someone".to_string());
+        app.cfg.quote = Some("“Pinned.” - Someone".to_string());
         app.refresh_note();
         assert_eq!(app.note.author.as_deref(), Some("Someone"));
     }

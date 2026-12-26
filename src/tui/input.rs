@@ -214,7 +214,7 @@ fn pick_module(app: &mut App) {
     };
     app.picked = Some((id.to_string(), position));
     app.dirty = true;
-    app.status = format!("moving {} — shift+enter drops, esc cancels", id);
+    app.status = format!("moving {} - shift+enter drops, esc cancels", id);
 }
 
 fn drop_pick(app: &mut App) {

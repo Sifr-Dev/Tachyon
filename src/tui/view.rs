@@ -264,7 +264,7 @@ fn note_value(app: &App) -> String {
         short.push('…');
     }
     if let Some(author) = &app.note.author {
-        short.push_str(&format!("  — {author}"));
+        short.push_str(&format!("  - {author}"));
     }
     if short.is_empty() {
         "(empty)".to_string()

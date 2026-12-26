@@ -19,57 +19,57 @@ pub use config::{Config, Palette, Rgb};
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 const FALLBACK_QUOTES: &[&str] = &[
-    "“Nature, to be commanded, must be obeyed.” — Francis Bacon",
-    "“Philosophy is written in this grand book—the universe—which stands continually open to our gaze. It is written in the language of mathematics, and its characters are triangles, circles, and other geometrical figures.” — Galileo Galilei",
-    "“To explain all nature is too difficult a task for any one man or even for any one age.” — Isaac Newton",
-    "“It is of great advantage to the student of any subject to read the original memoirs on that subject, for science is always most completely assimilated when it is in the nascent state…” — James Clerk Maxwell",
-    "“There is grandeur in this view of life…from so simple a beginning endless forms most beautiful and most wonderful have been, and are being evolved.” — Charles Darwin",
-    "“In the distant future I see open fields for far more important researches.” — Charles Darwin",
-    "“The errors which arise from the absence of facts are far more numerous and durable than those which result from unsound reasoning respecting true data.” — Charles Babbage",
-    "“We may say most aptly that the Analytical Engine weaves algebraical patterns just as the Jacquard-loom weaves flowers and leaves.” — Ada Lovelace",
-    "“The Analytical Engine has no pretensions whatever to originate anything. It can do whatever we know how to order it to perform.” — Ada Lovelace",
-    "“In almost every computation, a great variety of arrangements for the succession of the processes is possible.” — Ada Lovelace",
-    "“The present is theirs; the future, for which I really worked, is mine.” — Nikola Tesla",
-    "“A new idea must not be judged by its immediate results.” — Nikola Tesla",
-    "“Earth is the cradle of humanity, but one cannot live in a cradle forever.” — Konstantin Tsiolkovsky",
-    "“The scientist does not study nature because it is useful; he studies it because he delights in it, and he delights in it because it is beautiful.” — Henri Poincaré",
-    "“To doubt everything or to believe everything are two equally convenient solutions; both dispense with the necessity of reflection.” — Henri Poincaré",
-    "“Mathematics is the art of giving the same name to different things.” — Henri Poincaré",
-    "“Music is the pleasure the human mind experiences from counting without being aware that it is counting.” — Gottfried Wilhelm Leibniz",
-    "“The eternal silence of these infinite spaces frightens me.” — Blaise Pascal",
-    "“We must know. We will know.” — David Hilbert",
-    "“Mathematics, rightly viewed, possesses not only truth, but supreme beauty…” — Bertrand Russell",
-    "“The good life is one inspired by love and guided by knowledge.” — Bertrand Russell",
-    "“A mathematician, like a painter or poet, is a maker of patterns; the mathematician’s patterns, like the painter’s or poet’s, must be beautiful.” — G. H. Hardy",
-    "“Either mathematics is too big for the human mind, or the human mind is more than a machine.” — Kurt Gödel",
-    "“The beauty of mathematics only shows itself to more patient followers.” — Maryam Mirzakhani",
-    "“There is always a vast field left to experimentation and I hope that we may have some beautiful progress in the following years.” — Marie Curie",
-    "“The eternal mystery of the world is its comprehensibility.” — Albert Einstein",
-    "“The most beautiful experience we can have is the mysterious.” — Albert Einstein",
-    "“The entire range of living matter on Earth…could be regarded as constituting a single living entity.” — James Lovelock",
-    "“What we observe is not nature itself, but nature exposed to our method of questioning.” — Werner Heisenberg",
-    "“The opposite of a profound truth may well be another profound truth.” — Niels Bohr",
-    "“It is more important to have beauty in one’s equations than to have them fit experiment.” — Paul Dirac",
-    "“Mathematics is the tool specially suited for dealing with abstract concepts of any kind and there is no limit to its power in this field.” — Paul Dirac",
-    "“My own suspicion is that the universe is not only queerer than we suppose, but queerer than we can suppose.” — J. B. S. Haldane",
-    "“The first principle is that you must not fool yourself—and you are the easiest person to fool.” — Richard Feynman",
-    "“Nature uses only the longest threads to weave her patterns, so each small piece of her fabric reveals the organization of the entire tapestry.” — Richard Feynman",
-    "“Equipped with his five senses, man explores the universe around him and calls the adventure Science.” — Edwin Hubble",
-    "“We are a way for the cosmos to know itself.” — Carl Sagan",
-    "“Look again at that dot. That’s here. That’s home. That’s us.” — Carl Sagan",
-    "“Everything that is not forbidden by laws of nature is achievable, given the right knowledge.” — David Deutsch",
-    "“The first ultraintelligent machine is the last invention that man need ever make.” — Irving John Good",
-    "“When we try to pick out anything by itself, we find it hitched to everything else in the universe.” — John Muir",
-    "“Ascribing mental qualities like beliefs, intentions and wants to a machine is sometimes correct if done conservatively…” — John McCarthy",
-    "“Will robots inherit the earth? Yes, but they will be our children.” — Marvin Minsky",
-    "“A useful intellectual tool puts the human up where he can see what is going on and can point the direction to move next.” — Douglas Engelbart",
-    "“You can’t think about thinking without thinking about thinking about something.” — Seymour Papert",
-    "“Computer programming is an art…because it produces objects of beauty.” — Donald Knuth",
-    "“We had to find a way, and we did.” — Margaret Hamilton",
-    "“In nature nothing exists alone.” — Rachel Carson",
-    "“Nature has introduced great variety into the landscape, but man has displayed a passion for simplifying it.” — Rachel Carson",
-    "“Controlling complexity is the essence of computer programming.” — Brian Kernighan",
-    "“The only way of discovering the limits of the possible is to venture a little way past them into the impossible.” — Arthur C. Clarke",
+    "“Nature, to be commanded, must be obeyed.” - Francis Bacon",
+    "“Philosophy is written in this grand book, the universe, which stands continually open to our gaze. It is written in the language of mathematics, and its characters are triangles, circles, and other geometrical figures.” - Galileo Galilei",
+    "“To explain all nature is too difficult a task for any one man or even for any one age.” - Isaac Newton",
+    "“It is of great advantage to the student of any subject to read the original memoirs on that subject, for science is always most completely assimilated when it is in the nascent state…” - James Clerk Maxwell",
+    "“There is grandeur in this view of life…from so simple a beginning endless forms most beautiful and most wonderful have been, and are being evolved.” - Charles Darwin",
+    "“In the distant future I see open fields for far more important researches.” - Charles Darwin",
+    "“The errors which arise from the absence of facts are far more numerous and durable than those which result from unsound reasoning respecting true data.” - Charles Babbage",
+    "“We may say most aptly that the Analytical Engine weaves algebraical patterns just as the Jacquard-loom weaves flowers and leaves.” - Ada Lovelace",
+    "“The Analytical Engine has no pretensions whatever to originate anything. It can do whatever we know how to order it to perform.” - Ada Lovelace",
+    "“In almost every computation, a great variety of arrangements for the succession of the processes is possible.” - Ada Lovelace",
+    "“The present is theirs; the future, for which I really worked, is mine.” - Nikola Tesla",
+    "“A new idea must not be judged by its immediate results.” - Nikola Tesla",
+    "“Earth is the cradle of humanity, but one cannot live in a cradle forever.” - Konstantin Tsiolkovsky",
+    "“The scientist does not study nature because it is useful; he studies it because he delights in it, and he delights in it because it is beautiful.” - Henri Poincaré",
+    "“To doubt everything or to believe everything are two equally convenient solutions; both dispense with the necessity of reflection.” - Henri Poincaré",
+    "“Mathematics is the art of giving the same name to different things.” - Henri Poincaré",
+    "“Music is the pleasure the human mind experiences from counting without being aware that it is counting.” - Gottfried Wilhelm Leibniz",
+    "“The eternal silence of these infinite spaces frightens me.” - Blaise Pascal",
+    "“We must know. We will know.” - David Hilbert",
+    "“Mathematics, rightly viewed, possesses not only truth, but supreme beauty…” - Bertrand Russell",
+    "“The good life is one inspired by love and guided by knowledge.” - Bertrand Russell",
+    "“A mathematician, like a painter or poet, is a maker of patterns; the mathematician’s patterns, like the painter’s or poet’s, must be beautiful.” - G. H. Hardy",
+    "“Either mathematics is too big for the human mind, or the human mind is more than a machine.” - Kurt Gödel",
+    "“The beauty of mathematics only shows itself to more patient followers.” - Maryam Mirzakhani",
+    "“There is always a vast field left to experimentation and I hope that we may have some beautiful progress in the following years.” - Marie Curie",
+    "“The eternal mystery of the world is its comprehensibility.” - Albert Einstein",
+    "“The most beautiful experience we can have is the mysterious.” - Albert Einstein",
+    "“The entire range of living matter on Earth…could be regarded as constituting a single living entity.” - James Lovelock",
+    "“What we observe is not nature itself, but nature exposed to our method of questioning.” - Werner Heisenberg",
+    "“The opposite of a profound truth may well be another profound truth.” - Niels Bohr",
+    "“It is more important to have beauty in one’s equations than to have them fit experiment.” - Paul Dirac",
+    "“Mathematics is the tool specially suited for dealing with abstract concepts of any kind and there is no limit to its power in this field.” - Paul Dirac",
+    "“My own suspicion is that the universe is not only queerer than we suppose, but queerer than we can suppose.” - J. B. S. Haldane",
+    "“The first principle is that you must not fool yourself, and you are the easiest person to fool.” - Richard Feynman",
+    "“Nature uses only the longest threads to weave her patterns, so each small piece of her fabric reveals the organization of the entire tapestry.” - Richard Feynman",
+    "“Equipped with his five senses, man explores the universe around him and calls the adventure Science.” - Edwin Hubble",
+    "“We are a way for the cosmos to know itself.” - Carl Sagan",
+    "“Look again at that dot. That’s here. That’s home. That’s us.” - Carl Sagan",
+    "“Everything that is not forbidden by laws of nature is achievable, given the right knowledge.” - David Deutsch",
+    "“The first ultraintelligent machine is the last invention that man need ever make.” - Irving John Good",
+    "“When we try to pick out anything by itself, we find it hitched to everything else in the universe.” - John Muir",
+    "“Ascribing mental qualities like beliefs, intentions and wants to a machine is sometimes correct if done conservatively…” - John McCarthy",
+    "“Will robots inherit the earth? Yes, but they will be our children.” - Marvin Minsky",
+    "“A useful intellectual tool puts the human up where he can see what is going on and can point the direction to move next.” - Douglas Engelbart",
+    "“You can’t think about thinking without thinking about thinking about something.” - Seymour Papert",
+    "“Computer programming is an art…because it produces objects of beauty.” - Donald Knuth",
+    "“We had to find a way, and we did.” - Margaret Hamilton",
+    "“In nature nothing exists alone.” - Rachel Carson",
+    "“Nature has introduced great variety into the landscape, but man has displayed a passion for simplifying it.” - Rachel Carson",
+    "“Controlling complexity is the essence of computer programming.” - Brian Kernighan",
+    "“The only way of discovering the limits of the possible is to venture a little way past them into the impossible.” - Arthur C. Clarke",
 ];
 
 #[repr(C)]
@@ -745,7 +745,7 @@ pub const EMOTICONS: [&str; 8] = [
 ];
 
 fn split_note(line: &str) -> Note {
-    if let Some((text, author)) = line.rsplit_once(" — ") {
+    if let Some((text, author)) = line.rsplit_once(" - ") {
         if !author.trim().is_empty() {
             return Note {
                 text: text.to_string(),
@@ -2736,7 +2736,7 @@ mod tests {
         assert_eq!(FALLBACK_QUOTES.len(), 51);
         for quote in FALLBACK_QUOTES {
             assert!(quote.starts_with('“'), "missing opening quote: {quote}");
-            assert!(quote.contains("” — "), "missing attribution: {quote}");
+            assert!(quote.contains("” - "), "missing attribution: {quote}");
         }
     }
 
@@ -2774,7 +2774,7 @@ mod tests {
         assert!(!resolve_note(&config, &quotes, &mut rng).text.is_empty());
         config.quote = Some("off".to_string());
         assert!(resolve_note(&config, &quotes, &mut rng).text.is_empty());
-        config.quote = Some("“Pinned.” — Someone".to_string());
+        config.quote = Some("“Pinned.” - Someone".to_string());
         let note = resolve_note(&config, &quotes, &mut rng);
         assert_eq!(note.text, "“Pinned.”");
         assert_eq!(note.author.as_deref(), Some("Someone"));

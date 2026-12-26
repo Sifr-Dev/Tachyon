@@ -357,7 +357,7 @@ impl Config {
         match self.quote.as_deref() {
             None | Some("random") => "quote",
             Some("off") | Some("none") => "off",
-            Some(line) if line.contains(" — ") => "quote",
+            Some(line) if line.contains(" - ") => "quote",
             Some(_) => "text",
         }
     }
@@ -1141,7 +1141,7 @@ mod tests {
             "# deck\n\
              glyph = ◆\n\
              logo_mode = text\n\
-             logo_text = SALAHY\n             quote = “We must know. We will know.” — David Hilbert\n            logo_art = nixos\n            logo_color = native\n            logo_side = right\n\
+             logo_text = SALAHY\n             quote = “We must know. We will know.” - David Hilbert\n            logo_art = nixos\n            logo_color = native\n            logo_side = right\n\
              glyph.memory = ⬢\n\
              [glyphs]\n\
              row = random\n\
@@ -1158,7 +1158,7 @@ mod tests {
         assert_eq!(config.logo_text.as_deref(), Some("SALAHY"));
         assert_eq!(
             config.quote.as_deref(),
-            Some("“We must know. We will know.” — David Hilbert")
+            Some("“We must know. We will know.” - David Hilbert")
         );
         assert_eq!(config.logo_art.as_deref(), Some("nixos"));
         assert_eq!(config.logo_color(), "native");
